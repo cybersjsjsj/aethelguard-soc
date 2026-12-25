@@ -96,6 +96,7 @@ initDataStore();
 // Sessiyaların yaddaşda saxlanması (Token -> UserInfo, 24 saat TTL)
 const activeSessions = new Map();
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_GOOGLE_CLIENT_ID = '638677529253-vfvjit9gqdpia9lnrb2kpnkqeahs4nne.apps.googleusercontent.com';
 let runtimeGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
 try {
   if (!runtimeGoogleClientId && fs.existsSync(AUTH_CONFIG_FILE)) {
@@ -105,9 +106,10 @@ try {
     }
   }
 } catch (_) {}
+if (!runtimeGoogleClientId) runtimeGoogleClientId = DEFAULT_GOOGLE_CLIENT_ID;
 
 function getGoogleClientId() {
-  return (process.env.GOOGLE_CLIENT_ID || runtimeGoogleClientId || '').trim();
+  return (process.env.GOOGLE_CLIENT_ID || runtimeGoogleClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
 }
 const TWILIO_ACCOUNT_SID = (process.env.TWILIO_ACCOUNT_SID || '').trim();
 const TWILIO_AUTH_TOKEN = (process.env.TWILIO_AUTH_TOKEN || '').trim();
@@ -1094,6 +1096,9 @@ const server = http.createServer(async (req, res) => {
       if (info.aud !== activeGoogleClientId || info.email_verified !== 'true' || !info.email) {
         return sendJson(res, 401, { ok: false, error: 'Google token uyğunluğu və ya e-poçt təsdiqi uğursuz oldu.' });
       }
+      if (info.iss && !['accounts.google.com', 'https://accounts.google.com'].includes(String(info.iss))) {
+        return sendJson(res, 401, { ok: false, error: 'Google token mənbəyi etibarsızdır.' });
+      }
       if (info.exp && Number(info.exp) * 1000 < Date.now()) {
         return sendJson(res, 401, { ok: false, error: 'Google tokenin müddəti bitib.' });
       }
@@ -1104,6 +1109,7 @@ const server = http.createServer(async (req, res) => {
       let user = users.find(u => (googleSub && u.googleSub === googleSub) || (email && u.email && u.email.toLowerCase() === email));
 
       if (!user) {
+        const isFirstUser = users.length === 0;
         let baseName = (info.name || email.split('@')[0] || 'GOOGLE_USER').replace(/[^A-Za-z0-9_-]/g, '_').toUpperCase().slice(0, 24);
         if (baseName.length < 3) baseName = 'GUSER_' + crypto.randomBytes(2).toString('hex').toUpperCase();
         while (users.some(u => u.username === baseName)) {
@@ -1114,15 +1120,20 @@ const server = http.createServer(async (req, res) => {
           username: baseName,
           email,
           googleSub,
-          role: 'SOC Security Analyst',
+          role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
           authProvider: 'google',
           createdAt: new Date().toISOString()
         };
         users.push(user);
         await writeJson(USERS_FILE, users);
-      } else if (!user.googleSub && googleSub) {
-        user.googleSub = googleSub;
-        await writeJson(USERS_FILE, users);
+      } else {
+        let changed = false;
+        if (!user.googleSub && googleSub) { user.googleSub = googleSub; changed = true; }
+        if (user.role !== 'SOC Commander' && !users.some(u => u.role === 'SOC Commander')) {
+          user.role = 'SOC Commander';
+          changed = true;
+        }
+        if (changed) await writeJson(USERS_FILE, users);
       }
 
       const token = createSessionForUser(user);
