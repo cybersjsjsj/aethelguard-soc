@@ -1,0 +1,35 @@
+[
+  {
+    "id": "AG-INC-657973",
+    "org": "Test Qovşağı MMC",
+    "contact": "+994 50 123 45 67",
+    "type": "apt",
+    "desc": "Test təhlil",
+    "status": "QƏBUL_EDİLDİ",
+    "severity": "YÜKSƏK",
+    "clientIp": "127.0.0.1",
+    "createdAt": "2026-11-26T00:06:46.909Z"
+  },
+  {
+    "id": "AG-INC-782104",
+    "org": "Dövlət Şəbəkə Qovşağı",
+    "contact": "+994 12 400 00 00",
+    "type": "apt",
+    "desc": "DNS tunelləmə və C2 kanalı şübhəsi ilə anomaliya qeydə alındı.",
+    "status": "ANALİZ_EDİLİR",
+    "severity": "YÜKSƏK",
+    "clientIp": "185.120.40.1",
+    "createdAt": "2026-11-25T20:05:41.881Z"
+  },
+  {
+    "id": "AG-INC-941052",
+    "org": "Bank & Maliyyə Portalı",
+    "contact": "soc@bankportal.az",
+    "type": "ddos",
+    "desc": "SYN Flood və 14 Gbps UDP ampifikasiya hücumu neytrallaşdırıldı.",
+    "status": "HƏLL_EDİLDİ",
+    "severity": "KRİTİK",
+    "clientIp": "194.150.168.1",
+    "createdAt": "2026-11-25T12:05:41.881Z"
+  }
+]

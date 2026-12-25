@@ -7,6 +7,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
+  "dependencies": {
+    "serverless-http": "^3.2.0"
+  },
   "keywords": [
     "cybersecurity",
     "soc",

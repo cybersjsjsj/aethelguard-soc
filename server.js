@@ -38,7 +38,7 @@ try {
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const ROOT_DIR = __dirname;
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.AETHEL_DATA_DIR || path.join(ROOT_DIR, 'data');
 
 // Qovluqların mövcudluğunu təmin et
 if (!fs.existsSync(DATA_DIR)) {
@@ -1843,4 +1843,8 @@ server.on('error', (err) => {
   }
 });
 
-startServer(currentPort);
+if (require.main === module) {
+  startServer(currentPort);
+}
+
+module.exports = { server, startServer };
