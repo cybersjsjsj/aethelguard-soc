@@ -54,20 +54,9 @@ const AUTH_CONFIG_FILE = path.join(DATA_DIR, 'auth_config.json');
 // İlkin verilənlər fayllarını yarat
 function initDataStore() {
   if (!fs.existsSync(USERS_FILE)) {
-    // İlkin default SOC analitik hesabı (şifrə: SecOps2026!)
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.pbkdf2Sync('SecOps2026!', salt, 100000, 64, 'sha512').toString('hex');
-    const defaultUsers = [
-      {
-        id: 'usr_secops_admin',
-        username: 'SECOPS-ADMIN',
-        role: 'SOC Commander',
-        salt,
-        hash,
-        createdAt: new Date().toISOString()
-      }
-    ];
-    fs.writeFileSync(USERS_FILE, JSON.stringify(defaultUsers, null, 2), 'utf8');
+    // İlk qeydiyyatdan keçən istifadəçi avtomatik SOC Commander olur.
+    // Default/sabIt şifrəli admin hesabı yaradılmır.
+    fs.writeFileSync(USERS_FILE, '[]', 'utf8');
   }
 
   if (!fs.existsSync(INCIDENTS_FILE)) {
@@ -192,6 +181,7 @@ const registerAttempts = new Map();
 const incidentAttempts = new Map();
 const otpStore = new Map();
 const otpAttempts = new Map();
+const apiAttempts = new Map();
 
 function normalizeEmail(raw) {
   const s = String(raw || '').trim().toLowerCase();
@@ -314,6 +304,9 @@ setInterval(() => {
   for (const [k, rec] of otpAttempts.entries()) {
     if (now - rec.firstTs > 10 * 60 * 1000) otpAttempts.delete(k);
   }
+  for (const [k, rec] of apiAttempts.entries()) {
+    if (now - rec.firstTs > 60 * 1000) apiAttempts.delete(k);
+  }
 }, 10 * 60 * 1000).unref();
 
 // JSON köməkçiləri
@@ -330,9 +323,23 @@ async function writeJson(file, data) {
   await fsp.writeFile(file, JSON.stringify(data, null, 2), 'utf8');
 }
 
-// Şifrə heşləmə köməkçisi
-function hashPassword(password, salt) {
-  return crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
+// Şifrə heşləmə köməkçisi (PBKDF2-SHA512, 210k iterasiya)
+function hashPassword(password, salt, iterations = 210000) {
+  return crypto.pbkdf2Sync(password, salt, iterations, 64, 'sha512').toString('hex');
+}
+
+// CORS: yalnız eyni mənşə (və ya ALLOWED_ORIGINS siyahısı) icazəlidir
+function getCorsOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return null;
+  try {
+    const u = new URL(origin);
+    if (u.host === req.headers.host) return origin;
+    const allowed = String(process.env.ALLOWED_ORIGINS || '')
+      .split(',').map(s => s.trim()).filter(Boolean);
+    if (allowed.includes(origin)) return origin;
+  } catch (_) {}
+  return null;
 }
 
 // HTTP request body oxuyucu
@@ -341,7 +348,7 @@ function parseBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 5 * 1024 * 1024) { // 5MB limit
+      if (body.length > 256 * 1024) { // 256KB limit
         req.destroy();
         reject(new Error('Payload Too Large'));
       }
@@ -367,9 +374,9 @@ function sendJson(res, statusCode, data) {
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With'
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin'
   });
   res.end(JSON.stringify(data));
 }
@@ -553,22 +560,52 @@ const MIME_TYPES = {
 // ƏSAS HTTP ROUTER
 // ============================================================================
 const server = http.createServer(async (req, res) => {
+  const corsOrigin = getCorsOrigin(req);
+  if (corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  }
+
   // CORS Preflight sorğuları
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With'
-    });
+    res.writeHead(204);
     return res.end();
   }
 
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
-  const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+  const clientIp = String(
+    req.headers['x-nf-client-connection-ip'] ||
+    req.headers['cf-connecting-ip'] ||
+    (req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop() : '') ||
+    (req.socket && req.socket.remoteAddress) ||
+    '127.0.0.1'
+  ).trim();
 
-  // 1. SISTEM STATUSU
+  // Aktiv sessiya (Bearer token) və ümumi API rate limiti
+  const bearerToken = String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim();
+  const sessionRaw = bearerToken ? activeSessions.get(bearerToken) : null;
+  const validSession = sessionRaw && Date.now() - (sessionRaw.loginTs || 0) <= SESSION_TTL_MS ? sessionRaw : null;
+  if (sessionRaw && !validSession) activeSessions.delete(bearerToken);
+
+  if (pathname.startsWith('/api/') && pathname !== '/api/threats/stream') {
+    if (isRateLimited(apiAttempts, clientIp, 180, 60 * 1000)) {
+      return sendJson(res, 429, { ok: false, error: 'Çox sayda sorğu. Bir az sonra yenidən cəhd edin.' });
+    }
+  }
+
+  // 1. SİSTEM STATUSU
   if (pathname === '/api/status' && req.method === 'GET') {
+    if (!validSession) {
+      return sendJson(res, 200, {
+        ok: true,
+        status: 'ONLINE',
+        uptimeSeconds: Math.floor(process.uptime()),
+        time: new Date().toISOString()
+      });
+    }
     const incidents = await readJson(INCIDENTS_FILE, []);
     const users = await readJson(USERS_FILE, []);
     const totalMem = os.totalmem();
@@ -785,6 +822,9 @@ const server = http.createServer(async (req, res) => {
   // 7. FÖVQƏLADƏ HADİSƏLƏRİN QƏBULU (HOTLINE INCIDENTS)
   if (pathname === '/api/incidents') {
     if (req.method === 'GET') {
+      if (!validSession) {
+        return sendJson(res, 401, { ok: false, error: 'İnsident bazasına giriş üçün daxil olun.' });
+      }
       const incidents = await readJson(INCIDENTS_FILE, []);
       return sendJson(res, 200, { ok: true, count: incidents.length, incidents });
     }
@@ -816,7 +856,6 @@ const server = http.createServer(async (req, res) => {
           desc: String(body.desc || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').slice(0, 2000),
           status: 'QƏBUL_EDİLDİ',
           severity: type === 'ransomware' ? 'TƏCİLİ / KRİTİK' : 'YÜKSƏK',
-          clientIp: String(clientIp).replace(/^::ffff:/, ''),
           createdAt: new Date().toISOString()
         };
 
@@ -936,15 +975,18 @@ const server = http.createServer(async (req, res) => {
       }
 
       const salt = crypto.randomBytes(16).toString('hex');
-      const hash = hashPassword(password, salt);
+      const iterations = 210000;
+      const hash = hashPassword(password, salt, iterations);
+      const isFirstUser = users.length === 0;
       const newUser = {
         id: 'usr_' + crypto.randomBytes(8).toString('hex'),
         username,
         email: email || undefined,
         phone: phone || undefined,
-        role: 'SOC Security Analyst',
+        role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
         authProvider: 'local',
         salt,
+        iterations,
         hash,
         createdAt: new Date().toISOString()
       };
@@ -1001,7 +1043,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 401, { ok: false, error: 'Bu hesab Google ilə yaradılıb. Zəhmət olmasa Google ilə daxil olun.' });
       }
 
-      const testHash = hashPassword(password, user.salt);
+      const testHash = hashPassword(password, user.salt, user.iterations || 100000);
       const aBuf = Buffer.from(testHash, 'hex');
       const bBuf = Buffer.from(String(user.hash || ''), 'hex');
       if (aBuf.length !== bBuf.length || !crypto.timingSafeEqual(aBuf, bBuf)) {
@@ -1215,6 +1257,7 @@ const server = http.createServer(async (req, res) => {
       );
 
       if (!user) {
+        const isFirstUser = users.length === 0;
         let baseName = rec.kind === 'email'
           ? key.split('@')[0].replace(/[^A-Za-z0-9_-]/g, '_').toUpperCase().slice(0, 22)
           : 'OP_' + key.replace(/\D/g, '').slice(-8);
@@ -1227,7 +1270,7 @@ const server = http.createServer(async (req, res) => {
           username: baseName,
           email: rec.kind === 'email' ? key : undefined,
           phone: rec.kind === 'phone' ? key : undefined,
-          role: 'SOC Security Analyst',
+          role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
           authProvider: 'otp',
           createdAt: new Date().toISOString()
         };
@@ -1267,6 +1310,9 @@ const server = http.createServer(async (req, res) => {
 
   // 9. SOC HESABATLARININ SAXLANILMASI VƏ İXRACI
   if (pathname === '/api/reports') {
+    if (!validSession) {
+      return sendJson(res, 401, { ok: false, error: 'Hesabatlar üçün daxil olun.' });
+    }
     if (req.method === 'GET') {
       const reports = await readJson(REPORTS_FILE, []);
       return sendJson(res, 200, { ok: true, reports });
@@ -1294,8 +1340,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
-      'Access-Control-Allow-Origin': '*'
+      'Connection': 'keep-alive'
     });
 
     const sendEvent = (event, data) => {
@@ -1755,21 +1800,35 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 400, { ok: false, error: 'Dəstəklənməyən OSINT rejimi.' });
   }
 
+  // Naməlum API endpoint-ləri üçün JSON 404
+  if (pathname.startsWith('/api/')) {
+    return sendJson(res, 404, { ok: false, error: 'API endpoint tapılmadı.' });
+  }
+
   // ============================================================================
   // STATİK FAYL XİDMƏTİ (HTML, CSS, JS) — Sərtləşdirilmiş mühafizə
   // ============================================================================
-  const decodedPath = decodeURIComponent(pathname);
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch (_) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('400 Bad Request');
+  }
   const relPath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
   const lowerRel = relPath.toLowerCase();
+  const pathSegments = lowerRel.split('/');
 
-  // Həssas fayllara və qovluqlara girişi blokla (data/, server.js, package.json, skriptlər, gizli fayllar)
-  const blockedPrefixes = ['data/', 'parts/', '.'];
-  const blockedFiles = new Set(['server.js', 'package.json', 'package-lock.json', 'assemble.py', 'make_builder.py', 'start.bat', 'start.ps1', 'readme.md']);
-  const blockedExts = new Set(['.py', '.bat', '.ps1', '.sh', '.env', '.log', '.md']);
+  // Həssas fayllara və qovluqlara girişi blokla (data/, netlify/, server.js, konfiq, gizli fayllar)
+  const blockedPrefixes = ['data/', 'parts/', 'netlify/', 'public/', 'netlify.toml', '.'];
+  const blockedSegments = new Set(['data', 'netlify', '.git', 'node_modules']);
+  const blockedFiles = new Set(['server.js', 'package.json', 'package-lock.json', 'netlify.toml', 'assemble.py', 'make_builder.py', 'start.bat', 'start.ps1', 'readme.md']);
+  const blockedExts = new Set(['.py', '.bat', '.ps1', '.sh', '.env', '.log', '.md', '.json', '.toml', '.lock', '.yml', '.yaml']);
 
   if (
     blockedPrefixes.some(p => lowerRel.startsWith(p)) ||
     lowerRel.includes('/.') ||
+    pathSegments.some(seg => blockedSegments.has(seg)) ||
     blockedFiles.has(lowerRel) ||
     blockedExts.has(path.extname(lowerRel))
   ) {
@@ -1807,6 +1866,8 @@ const server = http.createServer(async (req, res) => {
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Resource-Policy': 'same-origin'
     });
 

@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0D121B">
+  <meta name="color-scheme" content="dark">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://unpkg.com https://*.googleusercontent.com; frame-src https://accounts.google.com; connect-src 'self' https://cloudflare-dns.com https://www.cloudflare.com https://api.pwnedpasswords.com https://raw.githubusercontent.com https://unpkg.com https://accounts.google.com https://oauth2.googleapis.com https://rdap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
@@ -12,9 +14,7 @@
   <!-- Google Fonts: Cormorant Garamond, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Globe.gl 3D WebGL Engine -->
   <script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js" crossorigin="anonymous"></script>
@@ -1953,9 +1953,42 @@
         transform: none !important;
       }
     }
+
+    /* Accessibility: keyboard skip link + privacy note */
+    .skip-link {
+      position: fixed;
+      top: -60px;
+      left: 12px;
+      z-index: 10000;
+      padding: 10px 16px;
+      background: var(--accent-gold, #D2B26B);
+      color: #0D121B;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 4px;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+    .auth-privacy-note {
+      margin-top: 12px;
+      font-size: 0.7rem;
+      line-height: 1.55;
+      color: var(--text-secondary, #9AA4B2);
+      text-align: center;
+    }
+    .footer-privacy-note {
+      margin-top: 8px;
+      max-width: 560px;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      color: var(--text-secondary, #9AA4B2);
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Əsas məzmuna keç</a>
   <!-- AUTHENTICATION GATE MODAL -->
   <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="auth-card">
@@ -2003,6 +2036,8 @@
         </div>
       </div>
 
+      <p class="auth-privacy-note" data-i18n="auth_privacy_note">🔒 Şifrəniz PBKDF2-SHA512 ilə heşlənir və heç vaxt açıq saxlanılmır. Sessiya tokeni yalnız bu brauzerdə saxlanılır. Qonaq rejimində hesab yaradılmır.</p>
+
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
         <button type="button" class="lux-btn lux-btn-outline" id="guestBtn"><span data-i18n="auth_btn_guest">⚡ QONAQ REJİMİ // ŞİFRƏSİZ GİRİŞ</span></button>
         <button type="button" class="lux-btn lux-btn-danger" id="authLogoutBtn" style="display:none;"><span data-i18n="auth_btn_logout">ÇIXIŞ ET (LOGOUT)</span></button>
@@ -2044,7 +2079,7 @@
   <!-- Notification Toast -->
   <div id="luxToast" role="status" aria-live="polite">[✓] Əməliyyat tamamlandı</div>
 
-  <div class="main-wrapper">
+  <main class="main-wrapper" id="mainContent">
     <!-- SINGLE CLEAN STICKY NAVIGATION -->
     <nav class="nav-container" id="mainNav">
       <a href="#" class="brand-logo" id="logoLink">
@@ -2103,7 +2138,7 @@
           <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
 
-        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menyu" aria-expanded="false">☰</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menyu" aria-controls="navLinks" aria-expanded="false">☰</button>
         <button class="audio-toggle-btn" id="authGateOpenBtn" type="button" data-i18n="hud_account_btn">HESAB</button>
         <button class="lux-btn lux-btn-danger lux-btn-sm" type="button" id="openHotlineBtn">
           <span data-i18n="nav_hotline">TƏCİLİ SOC</span>
@@ -2902,6 +2937,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
             © 2026 AethelGuard. Bütün hüquqlar qorunur.
           </div>
           <div class="ag-credits">Creator: <strong>Rasul Rahimov</strong><span>·</span> Contributor: <strong>Ulvi Ahadov</strong></div>
+          <div class="footer-privacy-note">Məxfilik: hesab və sessiya məlumatlarınız yalnız bu xidmətdə saxlanılır, üçüncü tərəflərlə paylaşılmır. Bəzi alətlər (DNS, HIBP, KEV və s.) sorğuları birbaşa açıq mənbəli API-lərə göndərilir.</div>
         </div>
         <div class="footer-status-pill">
           <span class="hud-pip"></span>
@@ -2909,7 +2945,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         </div>
       </div>
     </footer>
-  </div>
+  </main>
 
   <!-- Back to Top Button -->
   <button type="button" id="backToTopBtn" aria-label="Back to top" title="Yuxarı qayıt">↑</button>

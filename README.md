@@ -36,8 +36,8 @@ və Chrome brauzerinizdə bu ünvana daxil olun:
 6. **Fövqəladə Hadisə Bildirişi / Hotline (`/api/incidents`):**
    * "TƏCİLİ SOC" düyməsi ilə daxil edilən ransomware və ya kiber hücum insidentləri `data/incidents.json` bazasında saxlanılır və unikal bilet kodu verilir.
 7. **Təhlükəsiz Autentifikasiya (`/api/auth/register`, `/api/auth/login`):**
-   * PBKDF2-SHA512 + Salt ilə şifrələnmiş yerli istifadəçi idarəetməsi (`data/users.json`).
-   * İlkin Admin Girişi: İstifadəçi: `SECOPS-ADMIN` | Şifrə: `SecOps2026!` (və ya Qonaq Rejimi).
+   * PBKDF2-SHA512 (210k iterasiya) + Salt ilə şifrələnmiş yerli istifadəçi idarəetməsi (`data/users.json`).
+   * İlk qeydiyyatdan keçən istifadəçi avtomatik `SOC Commander` olur; default/sabIt şifrəli hesab yoxdur.
 8. **VirusTotal & AlienVault OTX Proxy (`/api/vt-scan`):**
    * Brauzerdə CORS bloklaması olmadan IP, domen və fayl heşlərini yoxlayır.
 
