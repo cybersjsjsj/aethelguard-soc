@@ -1,0 +1,872 @@
+</style>
+</head>
+<body>
+  <!-- AUTHENTICATION GATE MODAL -->
+  <div id="authGate">
+    <div class="auth-card" style="position:relative;">
+      <button class="modal-close-btn" id="closeAuthGateBtn" type="button" aria-label="Close">&times;</button>
+      <h2>AETHELGUARD <span style="color:var(--accent-gold)">//</span> <span data-i18n="auth_title">GİRİŞ</span></h2>
+      <div class="auth-sub" data-i18n="auth_sub">TƏHLÜKƏSİZ SESSİYA · PBKDF2-SHA512 + SALT</div>
+      <div class="auth-tabs">
+        <button type="button" class="lux-btn" id="tabLogin"><span data-i18n="auth_tab_login">DAXİL OL</span></button>
+        <button type="button" class="lux-btn lux-btn-outline" id="tabRegister"><span data-i18n="auth_tab_register">QEYDİYYAT</span></button>
+      </div>
+      <form class="auth-form" id="authForm" autocomplete="on">
+        <input class="lux-input" id="authUser" data-i18n-ph="auth_user_ph" placeholder="İstifadəçi adı (məs: SECOPS-ADMIN)" autocomplete="username" required>
+        <input class="lux-input" id="authPass" type="password" data-i18n-ph="auth_pass_ph" placeholder="Şifrə (min. 8 simvol)" autocomplete="current-password" required>
+        <input class="lux-input" id="authPass2" type="password" data-i18n-ph="auth_pass2_ph" placeholder="Şifrəni təkrarlayın" autocomplete="new-password" style="display:none">
+        <div id="authMsg" role="alert"></div>
+        <button type="submit" class="lux-btn" id="authSubmit"><span data-i18n="auth_btn_submit">DAXİL OL</span></button>
+        <button type="button" class="lux-btn lux-btn-outline" id="guestBtn" style="margin-top:6px;"><span data-i18n="auth_btn_guest">⚡ QONAQ REJİMİ // ŞİFRƏSİZ GİRİŞ</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ambient Luxury Particle Canvas -->
+  <canvas id="ambientCanvas"></canvas>
+
+  <!-- Notification Toast -->
+  <div id="luxToast">[✓] Əməliyyat tamamlandı</div>
+
+  <div class="main-wrapper">
+    <!-- Top Sovereign Telemetry HUD -->
+    <header class="hud-bar">
+      <div class="hud-telemetry">
+        <div class="hud-item">
+          <span class="hud-pip" id="hudStatusDot"></span>
+          <span><span data-i18n="hud_network">ŞƏBƏKƏ:</span> <strong style="color:var(--accent-gold-light)"><span id="hudNet">SOC NODE [SWISS CLOUD v5.2]</span></strong></span>
+        </div>
+        <div class="hud-item">
+          <span><span data-i18n="hud_latency">GECİKMƏ:</span> <span id="pingValue" style="color:var(--accent-gold)">…</span></span>
+        </div>
+        <div class="hud-item">
+          <span><span data-i18n="hud_utc">UTC VAXT:</span> <strong id="hudUtcClock" style="color:var(--text-primary)">--:--:--</strong></span>
+        </div>
+        <div class="hud-item">
+          <span><span data-i18n="hud_cipher">ŞİFRƏLƏMƏ:</span> <strong style="color:var(--accent-gold-light)">Node.js / TLS 1.3 / AES-256</strong></span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <span id="hudUser" style="color:var(--accent-gold); font-weight:600;">[ANALYST: SECOPS-ADMIN]</span>
+        <button class="audio-toggle-btn" id="authGateOpenBtn" type="button" data-i18n="hud_account_btn">HESAB</button>
+        <button class="audio-toggle-btn" id="audioToggleBtn" title="Audio Chimes">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="audioStatusText" data-i18n="audio_off">SƏS: SÖNÜLÜ</span>
+        </button>
+        <div class="hud-badge"><span data-i18n="hud_cisa">CISA KEV:</span> <span id="kevTotalHud">…</span> <span data-i18n="hud_vulns">zəiflik</span></div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav-container">
+      <a href="#" class="brand-logo" id="logoLink">
+        <div class="logo-emblem">
+          <svg class="logo-shield-svg" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E2CCA0" />
+                <stop offset="50%" stop-color="#C9A961" />
+                <stop offset="100%" stop-color="#8F743B" />
+              </linearGradient>
+            </defs>
+            <polygon points="50,6 90,20 90,56 50,94 10,56 10,20" fill="none" stroke="url(#shieldGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="50,18 78,28 78,52 50,78 22,52 22,28" fill="rgba(201, 169, 97, 0.08)" stroke="#C9A961" stroke-width="1.5" />
+            <circle cx="50" cy="46" r="6" fill="#C9A961" />
+            <line x1="50" y1="26" x2="50" y2="66" stroke="#C9A961" stroke-width="1.5" />
+            <line x1="32" y1="46" x2="68" y2="46" stroke="#C9A961" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AETHELGUARD</h1>
+          <span data-i18n="brand_subtitle">SOVEREIGN CYBER DEFENSE // SOC v5.2</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#threat-map" data-i18n="nav_map">Təhdid Xəritəsi</a></li>
+        <li><a href="#cyber-lab" data-i18n="nav_lab">Kiber Alətlər (10)</a></li>
+        <li><a href="#mitre-matrix" data-i18n="nav_mitre">MITRE ATT&amp;CK</a></li>
+        <li><a href="#terminal" data-i18n="nav_terminal">Terminal CLI</a></li>
+        <li><a href="#services" data-i18n="nav_services">Xidmətlər</a></li>
+      </ul>
+
+      <div class="nav-right-actions">
+        <!-- 4-Language Switcher (AZ | TR | EN | RU) -->
+        <div class="lang-switcher" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="az">AZ</button>
+          <button type="button" class="lang-btn" data-lang="tr">TR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menyu">☰</button>
+        <button class="lux-btn lux-btn-outline" onclick="scrollToSection('terminal')">
+          <span data-i18n="nav_console">KONSOL</span>
+        </button>
+        <button class="lux-btn lux-btn-danger" id="openHotlineBtn">
+          <span data-i18n="nav_hotline">TƏCİLİ SOC</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="hero-badge-pill">
+          <span class="hud-pip"></span>
+          <span data-i18n="hero_pill">DÖVLƏT VƏ TRANSMİLLİ MÜHİTLƏR ÜÇÜN KİBER MÜDAFİƏ</span>
+        </div>
+
+        <h2 class="hero-title" data-i18n="hero_title">
+          Təhdidi <em>meydana gəlmədən</em> dayandırın.<br>
+          Tam nəzarətli <em>Sıfır Etibar</em> müdafiəsi.
+        </h2>
+
+        <p class="hero-description" data-i18n="hero_desc">
+          AethelGuard — qlobal CISA KEV təhdid kəşfiyyatını, 3D qlobal kiber qlobusu, 10 peşəkar SOC/OSINT alətini, MITRE ATT&amp;CK matrisini və real-vaxt analitik konsolunu birləşdirən institusional səviyyəli kiber təhlükəsizlik platformasıdır.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#cyber-lab" class="lux-btn">
+            <span data-i18n="hero_btn_lab">KİBER LABORATORİYA (10 ALƏT)</span>
+          </a>
+          <a href="#threat-map" class="lux-btn lux-btn-outline">
+            <span data-i18n="hero_btn_map">3D TƏHDİD QLOBUSU</span>
+          </a>
+        </div>
+
+        <div class="hero-metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value gold" id="mKevTotal">…</div>
+            <div class="metric-label" data-i18n="metric_kev_total">İstismar olunan CVE (CISA KEV)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="mKevLast" style="font-size:1.35rem">…</div>
+            <div class="metric-label" data-i18n="metric_kev_date">Son əlavə olunan CVE tarixi</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value amber" id="mKevRansom">…</div>
+            <div class="metric-label" data-i18n="metric_kev_ransom">Ransomware ilə əlaqəli CVE</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value green" id="mPing">…</div>
+            <div class="metric-label" data-i18n="metric_soc_latency">Sessiya gecikməsi (SOC Ping)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="lux-core-container" id="cyberCore">
+          <div class="lux-ring ring-1"></div>
+          <div class="lux-ring ring-2"></div>
+          <div class="lux-ring ring-3"></div>
+
+          <div class="core-shield-box">
+            <svg class="core-shield-svg" viewBox="0 0 24 24" fill="none" stroke="#C9A961" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </div>
+
+          <div class="hud-float-chip chip-top-right">
+            <div style="color:var(--accent-gold-light); font-weight:600;" data-i18n="chip_dns_title">INSTITUTIONAL RESOLVER</div>
+            <div style="color:var(--text-muted); font-size:0.65rem;" data-i18n="chip_dns_sub">Sistem səviyyəli DMARC/DNS auditi</div>
+          </div>
+
+          <div class="hud-float-chip chip-bottom-left">
+            <div style="color:var(--status-secure); font-weight:600;" data-i18n="chip_globe_title">3D THREAT TELEMETRY</div>
+            <div style="color:var(--text-muted); font-size:0.65rem;" data-i18n="chip_globe_sub">WebGL Real-Time Global Arcs</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LIVE CYBER THREAT MAP & CISA KEV -->
+    <section class="section-container" id="threat-map">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="map_eyebrow">Qlobal Kiber Kəşfiyyat &amp; CISA KEV İnspektoru</span>
+        </div>
+        <h2 class="section-title" data-i18n="map_title">Canlı Hücum Şəbəkəsi (3D Qlobus &amp; 2D Radar)</h2>
+        <p class="section-desc" data-i18n="map_desc">
+          ABŞ CISA-nın Məlum İstismar Olunan Zəifliklər (KEV) bazasındakı real təhdidlərin qlobal axını. 3D Qlobus üzərindən koordinatları izləyə, 2D Radara keçə, Ransomware filtrini tətbiq edə və hər bir hadisənin təfərrüatını aça bilərsiniz.
+        </p>
+      </div>
+
+      <div class="threat-map-wrapper">
+        <div class="map-header-hud">
+          <div class="map-status-group">
+            <span><span data-i18n="map_source">MƏNBƏ:</span> <strong style="color:var(--accent-gold-light)">AETHELGUARD SOC BACKEND &amp; CISA KEV</strong></span>
+            <span><span data-i18n="map_last_cve">SON CVE:</span> <strong style="color:var(--status-warn)" id="lastProtocolText">YÜKLƏNİR…</strong></span>
+          </div>
+          <div class="map-controls">
+            <button class="map-btn active" id="view3dBtn" type="button" data-i18n="map_btn_3d">3D QLOBUS</button>
+            <button class="map-btn" id="view2dBtn" type="button" data-i18n="map_btn_2d">2D RADAR</button>
+            <button class="map-btn active" id="filterAllBtn" type="button" data-i18n="map_btn_all">HAMISI</button>
+            <button class="map-btn" id="filterRansomBtn" type="button" data-i18n="map_btn_ransom">YALNIZ RANSOMWARE</button>
+            <button class="map-btn" id="toggleMapSimBtn" type="button" data-i18n="map_btn_pause">AXINI DAYANDIR</button>
+            <button class="map-btn" id="clearMapLogsBtn" type="button" data-i18n="map_btn_clear">TƏMİZLƏ</button>
+          </div>
+        </div>
+
+        <div class="map-main-grid">
+          <div class="map-canvas-container" id="mapDisplayArea">
+            <div id="globeViz"></div>
+
+            <div id="globeHudOverlay">
+              <div style="color:var(--accent-gold-light); font-weight:600; font-size:0.75rem; letter-spacing:1px;" data-i18n="globe_overlay_title">GLOBAL CYBER THREAT RADAR</div>
+              <div id="globeLogText" style="color:var(--accent-gold); font-size:0.72rem; margin-top:5px; line-height:1.4;" data-i18n="globe_overlay_active">SOC monitorinqi aktivdir...</div>
+            </div>
+
+            <canvas id="threatCanvas" style="display:none;"></canvas>
+            <div class="node-tooltip" id="nodeTooltip"></div>
+
+            <div class="map-overlay-stats">
+              <div class="map-stat-pill">
+                <span style="color:var(--accent-gold)" data-i18n="map_stat_nodes">DÜYÜNLƏR: </span>
+                <span id="activeNodesCount">14 Strateji Mərkəz</span>
+              </div>
+              <div class="map-stat-pill">
+                <span style="color:var(--status-warn)" data-i18n="map_stat_total">CƏMİ KEV: </span>
+                <span id="totalAttacksCount">…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="threat-sidebar">
+            <div class="sidebar-title">
+              <span data-i18n="map_sidebar_title">CISA KEV AXINI (KLİKLƏ: DETAL)</span>
+              <span class="hud-pip alert"></span>
+            </div>
+            <div class="kev-search-bar">
+              <input type="text" class="lux-input" id="kevSearchInput" data-i18n-ph="map_search_ph" placeholder="CVE-2024, Microsoft, Fortinet...">
+            </div>
+            <div class="threat-log-list" id="threatLogsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE CYBER TOOLS LAB (10 MODULES) -->
+    <section class="section-container" id="cyber-lab">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="lab_eyebrow">İnteraktiv Təhlükəsizlik Laboratoriyası (10 Alət)</span>
+        </div>
+        <h2 class="section-title" data-i18n="lab_title">Canlı Diaqnostika, OSINT &amp; Kriptoqrafiya Alətləri</h2>
+        <p class="section-desc" data-i18n="lab_desc">
+          Blue Team, Red Team və korporativ SOC əməliyyatları üçün 10 tam funksional diaqnostika aləti — hər bir alət həm sadə istifadəçi üçün anlaşıqlı izahla, həm də mütəxəssislər üçün dəqiq texniki parametrlərlə təmin olunub.
+        </p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="lab-filter-bar" id="labFilterBar">
+        <button type="button" class="preset-pill active" data-cat="all" data-i18n="lab_tab_all">HAMISI (10)</button>
+        <button type="button" class="preset-pill" data-cat="recon" data-i18n="lab_tab_recon">OSINT &amp; KƏŞFİYYAT (3)</button>
+        <button type="button" class="preset-pill" data-cat="soc" data-i18n="lab_tab_soc">SOC &amp; TRİAJ (4)</button>
+        <button type="button" class="preset-pill" data-cat="crypto" data-i18n="lab_tab_crypto">KRİPTO &amp; KODLAMA (3)</button>
+      </div>
+
+      <div class="tools-grid" id="toolsGrid">
+        <!-- TOOL 1: DNS & Email Security Audit -->
+        <div class="tool-card" data-category="recon">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 01 · BLUE TEAM</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('scanOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t1_title">DNS &amp; E-poçt Təhlükəsizlik Auditi</h3>
+          <p class="tool-desc" data-i18n="t1_desc">Domenin real DNS, SPF, DMARC, DKIM, CAA və MX konfiqurasiyasını təhlil edir.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t1_explainer"> Şirkət adından saxta e-poçt (fişinq və kiber fırıldaqçılıq) göndərilməsinin qarşısını alan müdafiə mexanizmlərini yoxlayır.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <input type="text" class="lux-input" id="scanTargetInput" value="anthropic.com" data-i18n-ph="t1_input_ph" placeholder="Domen (məs: anthropic.com, gov.az)">
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+            <button type="button" class="preset-pill" onclick="setAndRunDns('anthropic.com')">anthropic.com</button>
+            <button type="button" class="preset-pill" onclick="setAndRunDns('cloudflare.com')">cloudflare.com</button>
+            <button type="button" class="preset-pill" onclick="setAndRunDns('google.com')">google.com</button>
+          </div>
+
+          <button class="lux-btn" id="startScanBtn" style="width:100%">
+            <span data-i18n="t1_btn">DNS &amp; E-POÇT AUDİTİNİ İŞƏ SAL</span>
+          </button>
+
+          <div class="tool-output-box" id="scanOutputBox">[INFO] Domen daxil edib yuxarıdakı düyməyə basın.</div>
+        </div>
+
+        <!-- TOOL 2: Passive OSINT Subdomain Discovery -->
+        <div class="tool-card" data-category="recon">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 02 · OSINT RECON</div>
+            <button type="button" class="copy-out-btn" id="copySubdomainsBtn"><span id="copySubdomainsText" data-i18n="tool_copy">KOPYALA</span></button>
+          </div>
+          <h3 class="tool-title" data-i18n="t2_title">Passiv Subdomen Kəşfi (crt.sh + DNS)</h3>
+          <p class="tool-desc" data-i18n="t2_desc">Certificate Transparency loqları və DNS axtarışı ilə domenin alt-strukturlarını aşkarlayır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t2_explainer"> Təşkilatın unudulmuş, qorunmayan və ya test üçün açılmış gizli serverlərini aşkarlayaraq hücum səthini kiçildir.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <input type="text" class="lux-input" id="subdomainTargetInput" value="openai.com" data-i18n-ph="t2_input_ph" placeholder="Domen (məs: openai.com, tesla.com)">
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+            <button type="button" class="preset-pill" onclick="setAndRunSub('openai.com')">openai.com</button>
+            <button type="button" class="preset-pill" onclick="setAndRunSub('tesla.com')">tesla.com</button>
+            <button type="button" class="preset-pill" onclick="setAndRunSub('github.com')">github.com</button>
+          </div>
+
+          <button class="lux-btn lux-btn-outline" id="startSubdomainBtn" style="width:100%;">
+            <span data-i18n="t2_btn">SUBDOMENLƏRİ AXTAR</span>
+          </button>
+
+          <div class="tool-output-box" id="subdomainOutputBox">[OSINT] Passiv sertifikat loqları və DNS kəşfi hazırdır.</div>
+        </div>
+
+        <!-- TOOL 3: CVSS v3.1 Enterprise Calculator -->
+        <div class="tool-card" data-category="soc">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 03 · PENTEST REPORT</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('cvssOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t3_title">CVSS v3.1 Baza Risk Kalkulyatoru</h3>
+          <p class="tool-desc" data-i18n="t3_desc">Təhlükəsizlik zəifliklərinin rəsmi beynəlxalq risk balını və aradan qaldırılma təcililiyini təyin edir.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t3_explainer"> Tapılan hər hansı boşluğun şirkət üçün nə dərəcədə təhlükəli (Kritik, Yüksək, Orta) olduğunu rəqəmlərlə sübut edir.</span>
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="preset-pill" onclick="loadCvssPreset('log4shell')">Log4Shell (10.0)</button>
+            <button type="button" class="preset-pill" onclick="loadCvssPreset('eternalblue')">EternalBlue (9.8)</button>
+            <button type="button" class="preset-pill" onclick="loadCvssPreset('heartbleed')">Heartbleed (7.5)</button>
+          </div>
+
+          <div class="cvss-grid">
+            <div class="cvss-field">
+              <label data-i18n="cvss_av">Hücum Vektoru (AV)</label>
+              <select class="select-lux" id="cvssAV">
+                <option value="0.85">Network (Şəbəkə - N)</option>
+                <option value="0.62">Adjacent (Qonşu - A)</option>
+                <option value="0.55">Local (Yerli - L)</option>
+                <option value="0.20">Physical (Fiziki - P)</option>
+              </select>
+            </div>
+            <div class="cvss-field">
+              <label data-i18n="cvss_ac">Mürəkkəblik (AC)</label>
+              <select class="select-lux" id="cvssAC">
+                <option value="0.77">Low (Aşağı - L)</option>
+                <option value="0.44">High (Yüksək - H)</option>
+              </select>
+            </div>
+            <div class="cvss-field">
+              <label data-i18n="cvss_pr">İmtiyaz Tələbi (PR)</label>
+              <select class="select-lux" id="cvssPR">
+                <option value="0.85">None (Yoxdur - N)</option>
+                <option value="0.62">Low (Aşağı - L)</option>
+                <option value="0.27">High (Yüksək - H)</option>
+              </select>
+            </div>
+            <div class="cvss-field">
+              <label data-i18n="cvss_ui">İstifadəçi Qarşılığı (UI)</label>
+              <select class="select-lux" id="cvssUI">
+                <option value="0.85">None (Tələb olunmur - N)</option>
+                <option value="0.62">Required (Tələb olunur - R)</option>
+              </select>
+            </div>
+            <div class="cvss-field">
+              <label data-i18n="cvss_c">Məxfilik Təsiri (C)</label>
+              <select class="select-lux" id="cvssC">
+                <option value="0.56" selected>High (Yüksək - H)</option>
+                <option value="0.22">Low (Aşağı - L)</option>
+                <option value="0.00">None (Yoxdur - N)</option>
+              </select>
+            </div>
+            <div class="cvss-field">
+              <label data-i18n="cvss_ia">Bütövlük / Əlçatanlıq (I/A)</label>
+              <select class="select-lux" id="cvssIA">
+                <option value="0.56" selected>High / High (H/H)</option>
+                <option value="0.22">Low / Low (L/L)</option>
+                <option value="0.00">None / None (N/N)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tool-output-box" id="cvssOutputBox" style="min-height:95px;"></div>
+        </div>
+
+        <!-- TOOL 4: SOC Log & IOC Extractor -->
+        <div class="tool-card" data-category="soc">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 04 · SOC TRIAGE</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('iocOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t4_title">Loq Analizi &amp; IOC Çıxarıcı</h3>
+          <p class="tool-desc" data-i18n="t4_desc">Xam təhlükəsizlik loqlarından IP, URL, Domen, CVE və SHA-256 heşləri ayırır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t4_explainer"> Hücum zamanı minlərlə sətir qarışıq sistem yazılarından cinayətkara məxsus ünvanları və zərərli fayl izlərini bir saniyədə cədvəlləşdirir.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <textarea class="lux-textarea" id="iocInputText" data-i18n-ph="t4_input_ph" placeholder="auth.log, firewall və ya şübhəli mətni bura yapışdırın...">Failed password for root from 185.220.101.45 port 54122 ssh2
+GET http://evil-c2.example.org/payload.bin CVE-2024-3400
+SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textarea>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="lux-btn" id="extractIocBtn" style="flex:1.2;">
+              <span data-i18n="t4_btn_extract">IOC-LƏRİ ÇIXAR</span>
+            </button>
+            <button class="lux-btn lux-btn-outline lux-btn-sm" id="defangIocBtn" title="Təhlükəsiz defang formatı (hxxp, 1[.]1)">
+              <span data-i18n="t4_btn_defang">DEFANG</span>
+            </button>
+            <button class="lux-btn lux-btn-outline lux-btn-sm" id="sampleLogBtn">
+              <span data-i18n="t4_btn_sample">NÜMUNƏ</span>
+            </button>
+          </div>
+
+          <div class="tool-output-box" id="iocOutputBox">[SOC] Mətn daxil edib 'IOC-LƏRİ ÇIXAR' düyməsinə basın.</div>
+        </div>
+
+        <!-- TOOL 5: Password Entropy & Leak Verifier -->
+        <div class="tool-card" data-category="crypto">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 05 · CRYPTO &amp; HIBP</div>
+            <button type="button" class="copy-out-btn" id="copyPwdBtn"><span id="copyPwdText" data-i18n="tool_copy">KOPYALA</span></button>
+          </div>
+          <h3 class="tool-title" data-i18n="t5_title">Şifrə Gücü &amp; Sızıntı Analizi</h3>
+          <p class="tool-desc" data-i18n="t5_desc">Şennon entropiyası ilə şifrənin qırılma müddətini və HIBP sızıntı bazasını yoxlayır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t5_explainer"> İstifadə etdiyiniz şifrənin superkompüterlər tərəfindən neçə saniyəyə qırıla biləcəyini və əvvəllər internetə sızıb-sızmadığını müəyyənləşdirir.</span>
+          </div>
+
+          <div class="tool-form-group input-with-btn">
+            <input type="text" class="lux-input" id="passwordEntropyInput" value="CyberSec#2026!Az" data-i18n-ph="t5_input_ph" placeholder="Şifrə daxil edin...">
+            <button type="button" class="lux-btn lux-btn-outline lux-btn-sm" id="genStrongPwdBtn">
+              <span data-i18n="t5_btn_gen">YARAT</span>
+            </button>
+          </div>
+
+          <div class="entropy-bar-track">
+            <div class="entropy-bar-fill" id="entropyFill"></div>
+          </div>
+
+          <div class="entropy-stats-row">
+            <span><span data-i18n="t5_entropy_lbl">Entropiya:</span> <strong id="entropyBitsText" style="color:var(--accent-gold)">0 bit</strong></span>
+            <span><span data-i18n="t5_status_lbl">Status:</span> <strong id="entropyStrengthText">ZƏİF</strong></span>
+          </div>
+
+          <div class="tool-output-box" id="passwordOutputBox"></div>
+        </div>
+
+        <!-- TOOL 6: Cryptographic Hash Generator -->
+        <div class="tool-card" data-category="crypto">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 06 · INTEGRITY</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('hashOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t6_title">Bütövlük Heşi (WebCrypto SHA-256/512)</h3>
+          <p class="tool-desc" data-i18n="t6_desc">Brauzerin yerli kriptoqrafik mühərriki ilə məlumatın dəyişdirilməzlik barmaq izini yaradır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t6_explainer"> Fayl və ya sənədin ötürülmə zamanı kənar müdaxiləyə məruz qalmadığını (bütövlüyünü) riyazi olaraq təsdiqləyir.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <input type="text" class="lux-input" id="hashTextInput" value="AethelGuard Sovereign Defense 2026" data-i18n-ph="t6_input_ph" placeholder="Mətn daxil edin...">
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <button type="button" class="preset-pill active" id="algoSha256Btn" onclick="setHashAlgo('SHA-256')">SHA-256</button>
+            <button type="button" class="preset-pill" id="algoSha512Btn" onclick="setHashAlgo('SHA-512')">SHA-512</button>
+            <button type="button" class="preset-pill" id="algoSha1Btn" onclick="setHashAlgo('SHA-1')">SHA-1</button>
+          </div>
+
+          <button class="lux-btn lux-btn-outline" id="generateHashBtn" style="width:100%">
+            <span data-i18n="t6_btn_calc">HEŞİ HESABLA</span>
+          </button>
+
+          <div class="tool-output-box" id="hashOutputBox">[SHA-256] Çıxışı hesablamaq üçün yuxarıdakı düyməyə basın.</div>
+        </div>
+
+        <!-- TOOL 7: Cloudflare Radar & Edge Telemetry -->
+        <div class="tool-card" id="toolOsintCard" data-category="recon">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 07 · EDGE INTEL</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('osintOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t7_title">Cloudflare Radar &amp; WAF Təhlili</h3>
+          <p class="tool-desc" data-i18n="t7_desc">Qlobal Edge Trace, DDoS müdafiəsi, DoH və WAF qoruma səviyyəsini yoxlayır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t7_explainer"> Veb resursun kütləvi iflicedici hücumlardan (DDoS) və avtomatlaşdırılmış haker botlarından necə qorunduğunu göstərir.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <input type="text" class="lux-input" id="osintTargetInput" value="cloudflare.com" data-i18n-ph="t7_input_ph" placeholder="Domen və ya IP (məs: cloudflare.com, 1.1.1.1)">
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="preset-pill" onclick="setAndRunCf('cloudflare.com')">cloudflare.com</button>
+            <button type="button" class="preset-pill" onclick="setAndRunCf('1.1.1.1')">1.1.1.1</button>
+            <button type="button" class="preset-pill" onclick="setAndRunCf('gov.az')">gov.az</button>
+          </div>
+
+          <div class="entropy-bar-track" style="margin-bottom:8px;">
+            <div class="entropy-bar-fill" id="osintThreatFill" style="width:10%; background:var(--status-secure);"></div>
+          </div>
+
+          <div class="entropy-stats-row" style="margin-bottom:12px;">
+            <span><span data-i18n="t7_index_lbl">Təhlükə İndeksi:</span> <strong id="osintScoreText" style="color:var(--status-secure)">10 / 100 (TƏHLÜKƏSİZ)</strong></span>
+            <span id="osintShieldBadge" style="color:var(--accent-gold-light); font-weight:600;">🛡️ CF WAF: Yoxlanılır</span>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="lux-btn" id="startOsintBtn" style="flex:1.2;">
+              <span data-i18n="t7_btn_audit">EDGE AUDİTİ</span>
+            </button>
+            <button class="lux-btn lux-btn-outline" id="cfTraceBtn" style="flex:1;">
+              <span data-i18n="t7_btn_trace">⚡ TRACE</span>
+            </button>
+            <button class="lux-btn lux-btn-outline lux-btn-sm" id="exportOsintJsonBtn">
+              <span>JSON</span>
+            </button>
+          </div>
+
+          <div class="tool-output-box" id="osintOutputBox">[EDGE RADAR] Hədəf daxil edib 'EDGE AUDİTİ' və ya 'TRACE' seçin.</div>
+        </div>
+
+        <!-- TOOL 8: VirusTotal & Multi-Engine Threat Scanner -->
+        <div class="tool-card" id="toolVtCard" data-category="soc">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 08 · MULTI-ENGINE</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('vtOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t8_title">VirusTotal &amp; OTX Reputasiya Skaneri</h3>
+          <p class="tool-desc" data-i18n="t8_desc">Domen, IP, fayl heşi və ya URL-ləri qlobal antivirus və təhdid bazalarında skan edir.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t8_explainer"> Daxil etdiyiniz link və ya faylın 70-dən çox beynəlxalq təhlükəsizlik mərkəzində virus və ya casus proqram kimi qeydə alınıb-alınmadığını aşkarlayır.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <input type="text" class="lux-input" id="vtTargetInput" value="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" data-i18n-ph="t8_input_ph" placeholder="Domen, IP, URL və ya SHA-256 heş">
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="preset-pill" onclick="setAndRunVt('google.com')">Təmiz Domen</button>
+            <button type="button" class="preset-pill" onclick="setAndRunVt('185.220.101.45')">Tor Node IP</button>
+          </div>
+
+          <div class="entropy-bar-track" style="margin-bottom:8px;">
+            <div class="entropy-bar-fill" id="vtGaugeFill" style="width:0%; background:var(--status-secure);"></div>
+          </div>
+
+          <div class="entropy-stats-row" style="margin-bottom:12px;">
+            <span><span data-i18n="t8_detect_lbl">Aşkarlanma:</span> <strong id="vtRatioText" style="color:var(--status-secure)">0 / 0</strong></span>
+            <span><span data-i18n="t8_rep_lbl">Reputasiya:</span> <strong id="vtRepText" style="color:var(--accent-gold)">0 Bal</strong></span>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="lux-btn" id="startVtScanBtn" style="flex:1;">
+              <span data-i18n="t8_btn_scan">TƏHDİD SKANINI BAŞLAT</span>
+            </button>
+            <a href="https://www.virustotal.com" target="_blank" rel="noopener" class="lux-btn lux-btn-outline lux-btn-sm" id="vtOpenGuiBtn" style="text-decoration:none;">
+              <span>VT ↗</span>
+            </a>
+          </div>
+
+          <div class="tool-output-box" id="vtOutputBox">[VIRUSTOTAL] Hədəf daxil edib skan düyməsinə basın.</div>
+        </div>
+
+        <!-- TOOL 9: JWT Token Security Auditor -->
+        <div class="tool-card" data-category="soc">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 09 · APPSEC</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('jwtOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t9_title">JWT Token İnspektoru &amp; Auditi</h3>
+          <p class="tool-desc" data-i18n="t9_desc">JSON Web Token-ləri dekod edir, <code>alg:none</code> zəifliyini və vaxtaşımı risklərini yoxlayır.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t9_explainer"> Veb tətbiqə daxil olmuş istifadəçilərin rəqəmsal vəsiqələrində (tokenlərdə) hakerlərin saxtakarlıq edib inzibatçı hüququ əldə etmə riskini yoxlayır.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <textarea class="lux-textarea" id="jwtInputText" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyZXN1bC1zZWNvcHMiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NjQwMDAwMDAsImV4cCI6MTg5MzQ1NjAwMH0.AethelGuard_Signature_Sample</textarea>
+          </div>
+
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="lux-btn" id="decodeJwtBtn" style="flex:1;">
+              <span data-i18n="t9_btn_decode">JWT DEKOD &amp; AUDİT ET</span>
+            </button>
+            <button type="button" class="lux-btn lux-btn-outline lux-btn-sm" id="sampleWeakJwtBtn">
+              <span data-i18n="t9_btn_weak">ZƏİF JWT</span>
+            </button>
+          </div>
+
+          <div class="tool-output-box" id="jwtOutputBox">[JWT] Token daxil edib audit düyməsinə basın.</div>
+        </div>
+
+        <!-- TOOL 10: Cyber Payload Codec -->
+        <div class="tool-card" data-category="crypto">
+          <div class="tool-card-header">
+            <div class="tool-badge">TOOL // 10 · RED TEAM</div>
+            <button type="button" class="copy-out-btn" onclick="copyBox('codecOutputBox', this)" data-i18n="tool_copy">KOPYALA</button>
+          </div>
+          <h3 class="tool-title" data-i18n="t10_title">Payload Kodlayıcı / Dekoder</h3>
+          <p class="tool-desc" data-i18n="t10_desc">Base64, URL-Encode və Hex formatları arasında sürətli və etibarlı çevirmə.</p>
+
+          <div class="explainer-box">
+            <strong data-i18n="explainer_label">Nə üçün lazımdır?</strong>
+            <span data-i18n="t10_explainer"> Məlumatların təhlükəsiz ötürülməsi zamanı kodlaşdırılmış mətni oxumaq və ya hücum simulyasiyası aparmaq üçün istifadə olunur.</span>
+          </div>
+
+          <div class="tool-form-group">
+            <textarea class="lux-textarea" id="codecInputText" placeholder="Mətn və ya kodlanmış payload daxil edin...">&lt;script&gt;alert('AethelGuard-Security-Test')&lt;/script&gt;</textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <button type="button" class="preset-pill" onclick="runCodec('b64enc')">Base64 Enc</button>
+            <button type="button" class="preset-pill" onclick="runCodec('b64dec')">Base64 Dec</button>
+            <button type="button" class="preset-pill" onclick="runCodec('urlenc')">URL Enc</button>
+            <button type="button" class="preset-pill" onclick="runCodec('urldec')">URL Dec</button>
+            <button type="button" class="preset-pill" onclick="runCodec('hexenc')">Hex Enc</button>
+            <button type="button" class="preset-pill" onclick="runCodec('hexdec')">Hex Dec</button>
+          </div>
+
+          <div class="tool-output-box" id="codecOutputBox">[CODEC] Çevirmə formatını seçin.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MITRE ATT&CK MATRIX -->
+    <section class="section-container" id="mitre-matrix">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="mitre_eyebrow">Təhdid Modelləşdirmə &amp; Deteksiya Xəritəsi</span>
+        </div>
+        <h2 class="section-title" data-i18n="mitre_title">MITRE ATT&amp;CK® Taktiki Matrisi</h2>
+        <p class="section-desc" data-i18n="mitre_desc">
+          Kiber hücumçuların istifadə etdiyi texnikaların qlobal təsnifatı. İstənilən texnikanın üzərinə klikləyərək SOC/Wazuh deteksiya qaydasını və tövsiyə olunan müdafiə addımını təhlil edin.
+        </p>
+      </div>
+
+      <div class="mitre-grid" id="mitreGrid"></div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE SOC CLI TERMINAL -->
+    <section class="section-container" id="terminal">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="term_eyebrow">SOC Əməliyyat Komanda Sətri</span>
+        </div>
+        <h2 class="section-title" data-i18n="term_title">AethelGuard SOC CLI v5.2</h2>
+        <p class="section-desc" data-i18n="term_desc">
+          Əmrlər: <strong style="color:var(--accent-gold-light)">help</strong>,
+          <strong style="color:var(--status-secure)">system</strong>,
+          <strong style="color:var(--status-secure)">scan &lt;domen&gt;</strong>,
+          <strong style="color:var(--status-secure)">subdomains &lt;domen&gt;</strong>,
+          <strong style="color:var(--status-warn)">cve &lt;CVE-ID&gt;</strong>,
+          <strong style="color:var(--accent-gold)">vt &lt;hədəf&gt;</strong>,
+          <strong style="color:#E8838B">incidents</strong>,
+          <strong style="color:#FFFFFF">export</strong>
+        </p>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-topbar">
+          <div class="terminal-dots">
+            <span class="term-dot red"></span>
+            <span class="term-dot yellow"></span>
+            <span class="term-dot green"></span>
+          </div>
+          <div class="terminal-title">secops@aethelguard-soc-core:~ (Node.js Backend Sovereign Node)</div>
+          <button class="map-btn" id="exportReportBtn" type="button" data-i18n="term_btn_export">HESABATI İXRAC ET (.JSON)</button>
+        </div>
+
+        <div class="terminal-body" id="termBody">
+          <div class="term-line gold">================================================================</div>
+          <div class="term-line gold"> AETHELGUARD SOVEREIGN CYBER DEFENSE OS v5.2 [INSTITUTIONAL NODE]</div>
+          <div class="term-line gold"> Kiber Müdafiə Mərkəzi Konsoluna xoş gəlmisiniz.</div>
+          <div class="term-line gold">================================================================</div>
+          <div class="term-line dim" data-i18n="term_welcome_tip">Məsləhət: Əvvəlki əmrlər üçün ↑/↓ oxlarından, tamamlama üçün Tab düyməsindən istifadə edin.</div>
+          <div class="term-line green" data-i18n="term_welcome_cmd">Mövcud əmrləri görmək üçün <b>help</b> yazın və Enter basın. Sistem vəziyyəti üçün <b>system</b> yazın.</div>
+        </div>
+
+        <div style="padding: 14px 22px; background:#07090C; border-top:1px solid var(--border-hairline);">
+          <div class="term-input-row">
+            <span class="term-prompt">secops@aethelguard:~$</span>
+            <input type="text" class="term-input" id="termInput" data-i18n-ph="term_input_ph" placeholder="Əmr daxil edin... (help, system, scan gov.az, incidents)" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SERVICES -->
+    <section class="section-container" id="services">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="services_eyebrow">İnstitusional Müdafiə İstiqamətləri</span>
+        </div>
+        <h2 class="section-title" data-i18n="services_title">Kibertəhlükəsizlik Xidmətləri</h2>
+        <p class="section-desc" data-i18n="services_desc">
+          Müasir kiber cinayətkarlıq metodologiyasını dərindən analiz edərək bütün kritik hücum nöqtələrini qabaqlayıcı strategiya ilə bağlayırıq.
+        </p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon-wrap">
+            <svg class="service-icon-svg" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="s1_title">Red Team &amp; Nüfuzetmə Testi (Pentest)</h3>
+          <p class="service-desc" data-i18n="s1_desc">
+            Qabaqcıl hücum simulyasiyası ilə şəbəkə, veb tətbiqlər, Active Directory və bulud infrastrukturundakı boşluqları kiber cinayətkarlardan əvvəl aşkarlayırıq.
+          </p>
+          <ul class="service-features">
+            <li class="service-feature-item" data-i18n="s1_f1">Black Box &amp; White Box Pentest</li>
+            <li class="service-feature-item" data-i18n="s1_f2">Active Directory &amp; Lateral Movement Auditi</li>
+            <li class="service-feature-item" data-i18n="s1_f3">OWASP Top 10 &amp; API Zəiflik Auditi</li>
+          </ul>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon-wrap">
+            <svg class="service-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="s2_title">24/7/365 SOC Monitorinqi (SIEM/SOAR)</h3>
+          <p class="service-desc" data-i18n="s2_desc">
+            Wazuh və SIEM korrelyasiya sistemləri ilə saniyədə yüz minlərlə hadisəni analiz edərək şübhəli fəaliyyətləri anında aşkarlayır və neytrallaşdırırıq.
+          </p>
+          <ul class="service-features">
+            <li class="service-feature-item" data-i18n="s2_f1">SIEM Hadisə Korrelyasiyası &amp; MITRE Qaydaları</li>
+            <li class="service-feature-item" data-i18n="s2_f2">Proaktiv Threat Hunting</li>
+            <li class="service-feature-item" data-i18n="s2_f3">Avtomatlaşdırılmış SOAR Reaksiyası</li>
+          </ul>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon-wrap">
+            <svg class="service-icon-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="s3_title">Sıfır Etibar (Zero Trust) &amp; Bulud Müdafiəsi</h3>
+          <p class="service-desc" data-i18n="s3_desc">
+            "Heç vaxt güvənmə, hər zaman doğrula" prinsipi ilə AWS, Azure və Kubernetes mühitlərində mikroseqmentasiya və identifikasiya mühafizəsi.
+          </p>
+          <ul class="service-features">
+            <li class="service-feature-item" data-i18n="s3_f1">IAM &amp; Çoxfaktorlu Doğrulama (MFA)</li>
+            <li class="service-feature-item" data-i18n="s3_f2">Konteyner &amp; Linux Server Hardening</li>
+            <li class="service-feature-item" data-i18n="s3_f3">Data Loss Prevention (DLP) Arxitekturası</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: COMPLIANCE -->
+    <section class="section-container" id="compliance">
+      <div class="compliance-banner">
+        <div class="compliance-content">
+          <div class="section-eyebrow" style="margin-bottom:6px;" data-i18n="comp_eyebrow">STANDARTLARA TAM UYĞUNLUQ</div>
+          <h3 data-i18n="comp_title">Qlobal Təhlükəsizlik Standartları &amp; Sertifikasiya</h3>
+          <p style="color:var(--text-secondary); font-size:0.95rem; max-width:640px; font-weight:300;" data-i18n="comp_desc">
+            Hər bir əməliyyatımız və arxitekturamız beynəlxalq sənaye təhlükəsizliyi standartlarına və tənzimləyici normativlərə uyğundur.
+          </p>
+        </div>
+
+        <div class="compliance-badges">
+          <div class="badge-pill"><span class="hud-pip"></span> ISO 27001</div>
+          <div class="badge-pill"><span class="hud-pip"></span> SOC 2 TYPE II</div>
+          <div class="badge-pill"><span class="hud-pip"></span> PCI-DSS 4.0</div>
+          <div class="badge-pill"><span class="hud-pip"></span> NIST CSF</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="lux-footer">
+      <div class="footer-inner">
+        <div>
+          <div style="font-family:var(--font-serif); font-size:1.25rem; letter-spacing:2px; margin-bottom:6px; color:#FFFFFF;">
+            AETHELGUARD SOVEREIGN DEFENSE
+          </div>
+          <div class="footer-copyright" data-i18n="footer_copy">
+            © 2026 AethelGuard Cyber Solutions AG. Bütün hüquqlar qorunur.
+          </div>
+        </div>
+        <div class="footer-status-pill">
+          <span class="hud-pip"></span>
+          <span data-i18n="footer_status">BÜTÜN SOC MODULLARI AKTİVDİR · 10 ALƏT · 3D QLOBUS · MITRE MATRIX</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- EMERGENCY INCIDENT HOTLINE MODAL -->
+  <div class="lux-modal-backdrop" id="hotlineModal">
+    <div class="lux-modal-card">
+      <button class="modal-close-btn" id="closeModalBtn" type="button" aria-label="Close">&times;</button>
+      <div class="modal-tag danger" data-i18n="modal_hotline_tag">TƏCİLİ PROTOKOL // RED ALERT</div>
+      <h3 class="modal-title" data-i18n="modal_hotline_title">Fövqəladə Kiber Hadisə Bildirişi</h3>
+      <p style="color:var(--text-secondary); font-size:0.86rem; margin-top:8px; line-height:1.5; font-weight:300;" data-i18n="modal_hotline_desc">
+        Aktiv Ransomware, məlumat sızması və ya iflicedici DDoS hücumu ilə üzləşmisinizsə, müraciət edin. SOC komandamız dərhal araşdırmaya başlayacaq.
+      </p>
+
+      <form class="incident-form" id="incidentForm" onsubmit="handleIncidentSubmit(event)">
+        <div class="form-row">
+          <label class="form-label" data-i18n="modal_field_org">TƏŞKİLAT / ŞİRKƏT ADI</label>
+          <input type="text" class="lux-input" id="incidentOrg" required data-i18n-ph="modal_ph_org" placeholder="Məs: Dövlət Qurumu / Holdinq MMC">
+        </div>
+        <div class="form-row">
+          <label class="form-label" data-i18n="modal_field_contact">ƏLAQƏ TEL / EMAIL</label>
+          <input type="text" class="lux-input" id="incidentContact" required data-i18n-ph="modal_ph_contact" placeholder="+994 50 000 00 00 / ciso@domain.az">
+        </div>
+        <div class="form-row">
+          <label class="form-label" data-i18n="modal_field_type">HÜCUM TİPİ</label>
+          <select class="select-lux" id="incidentType">
+            <option value="ransomware" data-i18n="inc_opt_ransom">Aktiv Ransomware (Fayllar şifrələnib)</option>
+            <option value="ddos" data-i18n="inc_opt_ddos">Kritik DDoS / Şəbəkə iflici</option>
+            <option value="data-leak" data-i18n="inc_opt_leak">Məlumat Sızması (Data Breach)</option>
+            <option value="apt" data-i18n="inc_opt_apt">Daxili Şəbəkədə Kənar Müdaxilə (APT)</option>
+            <option value="other" data-i18n="inc_opt_other">Digər Təcili Kiber Təhdid</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label" data-i18n="modal_field_desc">TƏSVİR VƏ YA DETALLAR</label>
+          <textarea class="lux-textarea" id="incidentDesc" data-i18n-ph="modal_ph_desc" placeholder="Hadisə haqqında qısa təfərrüat..."></textarea>
+        </div>
+        <div id="incidentMsg" role="status" style="font-family:var(--font-mono);font-size:0.8rem;min-height:1.2em;"></div>
+        <button type="submit" class="lux-btn lux-btn-danger" style="margin-top:8px;">
+          <span data-i18n="modal_btn_submit">TƏCİLİ SOC ÇAĞIRIŞI GÖNDƏR</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CVE / MITRE DETAIL INSPECTOR MODAL -->
+  <div class="lux-modal-backdrop" id="cveModal">
+    <div class="lux-modal-card">
+      <button class="modal-close-btn" id="closeCveModalBtn" type="button" aria-label="Close">&times;</button>
+      <div class="modal-tag" id="cveModalTag">CISA KEV // İNSPEKTOR</div>
+      <h3 class="modal-title" id="cveModalTitle">CVE-XXXX-XXXX</h3>
+      <div class="cve-detail-grid" id="cveModalBody"></div>
+    </div>
+  </div>
