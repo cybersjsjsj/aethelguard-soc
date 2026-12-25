@@ -1052,6 +1052,12 @@ const server = http.createServer(async (req, res) => {
       }
       global.__agLoginAttempts.delete(attemptKey);
 
+      // Əgər bazada heç bir SOC Commander yoxdursa, daxil olan ilk istifadəçini admin et
+      if (!users.some(u => u.role === 'SOC Commander')) {
+        user.role = 'SOC Commander';
+        await writeJson(USERS_FILE, users);
+      }
+
       const token = createSessionForUser(user);
 
       return sendJson(res, 200, {
@@ -1295,6 +1301,20 @@ const server = http.createServer(async (req, res) => {
     const session = activeSessions.get(token);
 
     if (session && Date.now() - (session.loginTs || 0) <= SESSION_TTL_MS) {
+      // Admin yoxdursa, aktiv sessiya sahibini avtomatik SOC Commander et
+      if (session.role !== 'SOC Commander') {
+        try {
+          const users = await readJson(USERS_FILE, []);
+          if (!users.some(u => u.role === 'SOC Commander')) {
+            const idx = users.findIndex(u => u.id === session.userId);
+            if (idx !== -1) {
+              users[idx].role = 'SOC Commander';
+              session.role = 'SOC Commander';
+              await writeJson(USERS_FILE, users);
+            }
+          }
+        } catch (_) {}
+      }
       return sendJson(res, 200, { ok: true, user: session });
     }
     if (session) activeSessions.delete(token);
