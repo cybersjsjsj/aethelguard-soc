@@ -33,7 +33,8 @@ AethelGuard is a single-page cybersecurity platform with four languages (Azerbai
 - 12 browser-based SOC, OSINT and cryptography tools (DNS/email security audit, passive subdomain discovery, CVSS v3.1 calculator, IOC extractor, password entropy checker, SHA hash tools, Cloudflare edge trace and WAF audit, OSINT/threat scan, VirusTotal/OTX lookup, JWT inspector, Base64/URL/Hex codec, phone validation, NETA OSINT search)
 - A MITRE ATT&CK matrix overview
 - An interactive SOC CLI terminal
-- Optional accounts (email/username, one-time code, Google Sign-In) with server-side sessions
+- Optional accounts (email/username, one-time code, Google, Apple, Microsoft and phone/SMS sign-in) with server-side sessions
+- Guest-friendly 4D scroll depth visuals, neon typography, a 3D animated Aegis Nova logo and New Year 2027 accents
 
 ## Access model
 

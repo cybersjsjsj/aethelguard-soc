@@ -38,6 +38,11 @@ və Chrome brauzerinizdə bu ünvana daxil olun:
 7. **Təhlükəsiz Autentifikasiya (`/api/auth/register`, `/api/auth/login`):**
    * PBKDF2-SHA512 (210k iterasiya) + Salt ilə şifrələnmiş yerli istifadəçi idarəetməsi (`data/users.json`).
    * İlk qeydiyyatdan keçən istifadəçi avtomatik `SOC Commander` olur; default/sabIt şifrəli hesab yoxdur.
+   * Google, Apple və Microsoft ilə giriş; telefon/e-poçt OTP kodları Netlify Blobs-da saxlanılır (soyumaya davamlı).
+   * Microsoft girişi authorization code + PKCE + state + nonce ilə serverdə tamamlanır; Apple ID tokeni RS256/JWKS ilə yoxlanılır.
+   * `CYBERIQ` istifadəçi adı ilə hesab avtomatik `SOC Commander` səlahiyyəti alır (digər adminlər demot edilmir).
+   * SOC Commander və ya lokal administrator (`localhost`) üçün "Provayder quraşdırması" paneli: Google, Apple, Microsoft, Twilio açarlarını serverdə saxlamaq üçün `/api/auth/providers-config`.
+   * `.env` dəyərləri panel dəyərlərindən üstündür. Ətraflı: `.env.example`.
 8. **VirusTotal & AlienVault OTX Proxy (`/api/vt-scan`):**
    * Brauzerdə CORS bloklaması olmadan IP, domen və fayl heşlərini yoxlayır.
 

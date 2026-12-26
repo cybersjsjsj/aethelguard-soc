@@ -51,6 +51,8 @@ const REPORTS_FILE = path.join(DATA_DIR, 'reports.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 const KEV_CACHE_FILE = path.join(DATA_DIR, 'kev_cache.json');
 const AUTH_CONFIG_FILE = path.join(DATA_DIR, 'auth_config.json');
+const OTP_CODES_FILE = path.join(DATA_DIR, 'otp_codes.json');
+const OAUTH_STATES_FILE = path.join(DATA_DIR, 'oauth_states.json');
 
 // İlkin verilənlər fayllarını yarat
 function initDataStore() {
@@ -97,23 +99,8 @@ initDataStore();
 // Sessiyalar Netlify Blobs (və ya yerli data/sessions.json) daxilində saxlanılır (24 saat TTL)
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_GOOGLE_CLIENT_ID = '63330815358-a642th599a4g6v1ks8emjd38fljna455.apps.googleusercontent.com';
-let runtimeGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
-try {
-  if (!runtimeGoogleClientId && fs.existsSync(AUTH_CONFIG_FILE)) {
-    const cfg = JSON.parse(fs.readFileSync(AUTH_CONFIG_FILE, 'utf8'));
-    if (cfg && typeof cfg.googleClientId === 'string') {
-      runtimeGoogleClientId = cfg.googleClientId.trim();
-    }
-  }
-} catch (_) {}
-if (!runtimeGoogleClientId) runtimeGoogleClientId = DEFAULT_GOOGLE_CLIENT_ID;
-
-function getGoogleClientId() {
-  return (process.env.GOOGLE_CLIENT_ID || runtimeGoogleClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
-}
-const TWILIO_ACCOUNT_SID = (process.env.TWILIO_ACCOUNT_SID || '').trim();
-const TWILIO_AUTH_TOKEN = (process.env.TWILIO_AUTH_TOKEN || '').trim();
-const TWILIO_FROM = (process.env.TWILIO_FROM || '').trim();
+// Test hooks are opt-in ONLY when AG_TEST_HOOKS=1 is explicitly set before startup.
+const TEST_HOOKS = process.env.AG_TEST_HOOKS === '1';
 const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
 const EMAIL_FROM = (process.env.EMAIL_FROM || 'AethelGuard SOC <onboarding@resend.dev>').trim();
 const SMTP_HOST = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
@@ -181,8 +168,8 @@ function sendSmtpTlsEmail({ host, port, user, pass, to, subject, text }) {
 
 const registerAttempts = new Map();
 const incidentAttempts = new Map();
-const otpStore = new Map();
 const otpAttempts = new Map();
+const oauthAttempts = new Map();
 const apiAttempts = new Map();
 
 function normalizeEmail(raw) {
@@ -225,6 +212,251 @@ function postHttpsFormOrJson(url, { headers = {}, body = '', timeout = 8000 } = 
     req.write(body);
     req.end();
   });
+}
+
+// ============================================================================
+// RUNTIME AUTH PROVIDER CONFIG (Netlify Blobs / data auth_config.json + env)
+// ============================================================================
+function getEnvTrim(name) {
+  return String(process.env[name] || '').trim();
+}
+
+async function loadStoredAuthConfig() {
+  try {
+    const raw = await readJson(AUTH_CONFIG_FILE, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch (err) {
+    console.error('[auth-config] Oxunmadı:', err.message);
+    return {};
+  }
+}
+
+async function getProviderConfig() {
+  const stored = await loadStoredAuthConfig();
+  const pick = (envName, key) => (getEnvTrim(envName) || String(stored[key] || '').trim());
+  const tenant = pick('MICROSOFT_TENANT', 'microsoftTenant') || 'common';
+  return {
+    googleClientId: pick('GOOGLE_CLIENT_ID', 'googleClientId') || DEFAULT_GOOGLE_CLIENT_ID,
+    appleClientId: pick('APPLE_CLIENT_ID', 'appleClientId'),
+    appleRedirectUri: pick('APPLE_REDIRECT_URI', 'appleRedirectUri'),
+    microsoftClientId: pick('MICROSOFT_CLIENT_ID', 'microsoftClientId'),
+    microsoftClientSecret: pick('MICROSOFT_CLIENT_SECRET', 'microsoftClientSecret'),
+    microsoftTenant: tenant,
+    microsoftRedirectUri: pick('MICROSOFT_REDIRECT_URI', 'microsoftRedirectUri'),
+    twilioAccountSid: pick('TWILIO_ACCOUNT_SID', 'twilioAccountSid'),
+    twilioAuthToken: pick('TWILIO_AUTH_TOKEN', 'twilioAuthToken'),
+    twilioFrom: pick('TWILIO_FROM', 'twilioFrom'),
+    resendApiKey: getEnvTrim('RESEND_API_KEY') || String(stored.resendApiKey || '').trim(),
+    smtpUser: getEnvTrim('SMTP_USER'),
+    smtpPass: getEnvTrim('SMTP_PASS'),
+    stored
+  };
+}
+
+function isLocalRequest(req) {
+  try {
+    const remote = String((req.socket && req.socket.remoteAddress) || '');
+    const loopback = remote === '' || remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    if (!loopback) return false;
+    if (req.headers['x-forwarded-for'] || req.headers['x-forwarded-host'] || req.headers['x-forwarded-proto'] ||
+        req.headers['x-nf-request-id'] || req.headers['x-nf-client-connection-ip'] || req.headers['x-nf-account-id']) return false;
+    const host = String(req.headers.host || '').trim().toLowerCase().replace(/:\d+$/, '');
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function getRequestBaseUrl(req) {
+  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  if (!/^[a-z0-9.-]+(?::\d{1,5})?$/.test(rawHost) || rawHost.length > 255) {
+    throw new Error('Yanlış Host başlığı.');
+  }
+  const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  let proto = fwdProto === 'https' || fwdProto === 'http' ? fwdProto : ((req.socket && req.socket.encrypted) ? 'https' : 'http');
+  if (proto === 'http' && !/^(localhost|127\.0\.0\.1|\[::1\]|::1)(?::\d+)?$/.test(rawHost)) {
+    // Public hostlarda yalnız HTTPS (TLS arxasında proxy http yaza bilər, amma x-forwarded-proto https olur)
+    if (!fwdProto) proto = 'https';
+  }
+  return proto + '://' + rawHost;
+}
+
+function getRequestOriginForConfig(req) {
+  try { return new URL(getRequestBaseUrl(req)).origin; } catch (_) { return ''; }
+}
+
+function isValidRedirectUri(raw, { requireMsCallback = false } = {}) {
+  const value = String(raw || '').trim();
+  if (!value) return false;
+  if (value.length > 512 || /[\s\u0000-\u001f]/.test(value)) return false;
+  let u;
+  try { u = new URL(value); } catch (_) { return false; }
+  if (u.username || u.password || u.hash) return false;
+  const loopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(u.hostname);
+  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && loopback)) return false;
+  if (requireMsCallback && u.pathname.replace(/\/+$/, '') !== '/api/auth/microsoft/callback') return false;
+  return true;
+}
+
+function buildPublicAuthConfig(cfg, req, isAdmin) {
+  const origin = getRequestOriginForConfig(req);
+  const appleRedirect = cfg.appleRedirectUri || (origin ? origin + '/' : '');
+  const msRedirect = cfg.microsoftRedirectUri || (origin ? origin + '/api/auth/microsoft/callback' : '');
+  return {
+    ok: true,
+    googleEnabled: Boolean(cfg.googleClientId),
+    googleClientId: cfg.googleClientId || null,
+    appleEnabled: Boolean(cfg.appleClientId),
+    appleClientId: cfg.appleClientId || null,
+    appleRedirectUri: appleRedirect || null,
+    microsoftEnabled: Boolean(cfg.microsoftClientId),
+    microsoftClientId: cfg.microsoftClientId || null,
+    microsoftTenant: cfg.microsoftTenant || 'common',
+    microsoftRedirectUri: msRedirect || null,
+    smsOtpEnabled: Boolean(cfg.twilioAccountSid && cfg.twilioAuthToken && cfg.twilioFrom),
+    emailOtpEnabled: Boolean(cfg.resendApiKey || (cfg.smtpUser && cfg.smtpPass)),
+    canConfigureProviders: Boolean(isAdmin || isLocalRequest(req)),
+    providerStatus: {
+      google: Boolean(cfg.googleClientId),
+      apple: Boolean(cfg.appleClientId),
+      microsoft: Boolean(cfg.microsoftClientId),
+      sms: Boolean(cfg.twilioAccountSid && cfg.twilioAuthToken && cfg.twilioFrom),
+      email: Boolean(cfg.resendApiKey || (cfg.smtpUser && cfg.smtpPass))
+    }
+  };
+}
+
+// ============================================================================
+// OAUTH / OIDC JWT VERIFICATION (RS256 + JWKS) — Apple & Microsoft
+// ============================================================================
+const jwksCache = new Map();
+const JWKS_TTL_MS = 60 * 60 * 1000;
+
+function b64urlDecode(input) {
+  const s = String(input || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
+  return Buffer.from(s + pad, 'base64');
+}
+
+function parseJwt(token) {
+  const parts = String(token || '').trim().split('.');
+  if (parts.length !== 3) throw new Error('JWT formatı yanlışdır.');
+  if (parts.some(x => !/^[A-Za-z0-9_-]+$/.test(x))) throw new Error('JWT simvolları yanlışdır.');
+  let header, payload;
+  try { header = JSON.parse(b64urlDecode(parts[0]).toString('utf8')); } catch (_) { throw new Error('JWT header oxunmadı.'); }
+  try { payload = JSON.parse(b64urlDecode(parts[1]).toString('utf8')); } catch (_) { throw new Error('JWT payload oxunmadı.'); }
+  if (!header || typeof header !== 'object' || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('JWT məzmunu yanlışdır.');
+  }
+  return { header, payload, signingInput: parts[0] + '.' + parts[1], signature: b64urlDecode(parts[2]) };
+}
+
+async function fetchJwks(jwksUrl, testEnvName, forceRefresh = false) {
+  const now = Date.now();
+  const cached = jwksCache.get(jwksUrl);
+  if (!forceRefresh && cached && now - cached.ts < JWKS_TTL_MS) return cached.keys;
+  if (TEST_HOOKS && testEnvName && process.env[testEnvName]) {
+    const parsed = JSON.parse(process.env[testEnvName]);
+    const keys = Array.isArray(parsed) ? parsed : parsed.keys;
+    if (!Array.isArray(keys) || !keys.length) throw new Error('Test JWKS boşdur.');
+    jwksCache.set(jwksUrl, { keys, ts: now });
+    return keys;
+  }
+  const res = await fetchHttps(jwksUrl, { timeout: 6000, headers: { Accept: 'application/json' }, maxBytes: 512 * 1024 });
+  if (res.status !== 200) throw new Error('JWKS serveri cavab vermədi (' + res.status + ').');
+  let parsed;
+  try { parsed = JSON.parse(res.data); } catch (_) { throw new Error('JWKS JSON oxunmadı.'); }
+  const keys = parsed && Array.isArray(parsed.keys) ? parsed.keys : [];
+  if (!keys.length) throw new Error('JWKS açarları tapılmadı.');
+  jwksCache.set(jwksUrl, { keys, ts: now });
+  return keys;
+}
+
+function issuerMatches(payloadIss, expected) {
+  if (expected === undefined || expected === null) return true;
+  if (typeof expected === 'function') return Boolean(expected(payloadIss));
+  if (Array.isArray(expected)) return expected.includes(payloadIss);
+  if (expected instanceof RegExp) return expected.test(String(payloadIss || ''));
+  return payloadIss === expected;
+}
+
+async function verifyOAuthJwt(token, { jwksUrl, testJwksEnv, issuer, audience, nonce }) {
+  if (!token || typeof token !== 'string' || token.length > 16384) throw new Error('ID token təqdim edilməyib.');
+  const { header, payload, signingInput, signature } = parseJwt(token);
+  if (header.alg !== 'RS256') throw new Error('Yalnız RS256 imza algoritmi qəbul edilir.');
+  if (!header.kid || typeof header.kid !== 'string') throw new Error('JWT kid göstərilməyib.');
+  if (!signature || signature.length < 64) throw new Error('JWT imzası yanlışdır.');
+
+  let keys = await fetchJwks(jwksUrl, testJwksEnv, false);
+  let jwk = keys.find(k => k && k.kid === header.kid && (!k.alg || k.alg === 'RS256'));
+  if (!jwk) {
+    keys = await fetchJwks(jwksUrl, testJwksEnv, true);
+    jwk = keys.find(k => k && k.kid === header.kid && (!k.alg || k.alg === 'RS256'));
+  }
+  if (!jwk || jwk.kty !== 'RSA') throw new Error('Uyğun JWKS açarı tapılmadı.');
+
+  let ok = false;
+  try {
+    const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    ok = crypto.verify('RSA-SHA256', Buffer.from(signingInput), publicKey, signature);
+  } catch (_) {
+    ok = false;
+  }
+  if (!ok) throw new Error('JWT imzası təsdiqlənmədi.');
+
+  const now = Math.floor(Date.now() / 1000);
+  if (typeof payload.exp !== 'number' || payload.exp + 60 < now) throw new Error('ID tokenin müddəti bitib.');
+  if (typeof payload.nbf === 'number' && payload.nbf - 60 > now) throw new Error('ID token hələ aktiv deyil.');
+  if (typeof payload.iat === 'number' && payload.iat - 120 > now) throw new Error('ID token verilmə vaxtı yanlışdır.');
+  if (!issuerMatches(payload.iss, issuer)) throw new Error('ID token issuer uyğun deyil.');
+  const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!audience || !audList.includes(audience)) throw new Error('ID token audience uyğun deyil.');
+  if (nonce !== undefined) {
+    if (!payload.nonce || String(payload.nonce) !== String(nonce)) throw new Error('ID token nonce uyğun deyil.');
+  }
+  return payload;
+}
+
+function escapeHtmlText(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function safeJsonForScript(obj) {
+  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+function sendOAuthHtml(res, statusCode, html) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Pragma': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  });
+  res.end(html);
+}
+
+function oauthResultPage({ ok, provider, token, user, error, frontendOrigin, targetOrigin }) {
+  const origin = targetOrigin || frontendOrigin || '';
+  const payload = ok
+    ? { type: 'ag_oauth_result', ok: true, provider, token, user }
+    : { type: 'ag_oauth_result', ok: false, provider, error: error || 'OAuth uğursuz oldu.' };
+  const hash = ok
+    ? '#ag_oauth=1&provider=' + encodeURIComponent(provider) + '&token=' + encodeURIComponent(token) + '&user=' + encodeURIComponent(user)
+    : '#ag_oauth=1&provider=' + encodeURIComponent(provider) + '&error=' + encodeURIComponent(error || 'OAuth uğursuz oldu.');
+  const title = ok ? 'AethelGuard — Giriş tamamlandı' : 'AethelGuard — Giriş uğursuz oldu';
+  const message = ok ? 'Giriş uğurla tamamlandı. Pəncərə bağlanır...' : 'Giriş tamamlanmadı. Pəncərəni bağlayıb yenidən cəhd edin.';
+  return '<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="referrer" content="no-referrer"><title>' + escapeHtmlText(title) + '</title>' +
+    '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b12;color:#e8eef6;font:16px/1.5 system-ui,sans-serif}main{max-width:420px;padding:28px;border:1px solid rgba(103,232,249,.28);border-radius:14px;background:#0b1220;text-align:center}h1{font-size:1.15rem;margin:0 0 10px;color:#f6e9c3}p{margin:0;color:#a9b8ca}</style></head>' +
+    '<body><main><h1>AETHELGUARD</h1><p id="agOAuthMsg">' + escapeHtmlText(message) + '</p></main>' +
+    '<script>(function(){var safeOrigin=' + safeJsonForScript(origin) + ';var payload=' + safeJsonForScript(payload) + ';var fallback=' + safeJsonForScript(hash) + ';' +
+    'try{if(window.opener&&!window.opener.closed){window.opener.postMessage(payload,safeOrigin);document.getElementById("agOAuthMsg").textContent=' + safeJsonForScript(message) + ';setTimeout(function(){try{window.close();}catch(e){}},220);return;}}catch(e){}' +
+    'try{location.replace("/"+fallback);}catch(e){document.getElementById("agOAuthMsg").textContent=' + safeJsonForScript('Giriş nəticəsini göstərmək mümkün olmadı. Əsas səhifəyə qayıdın.') + ';}})();</script></body></html>';
 }
 
 function isRateLimited(store, key, maxAttempts, windowMs) {
@@ -282,11 +514,11 @@ setInterval(() => {
   for (const [k, rec] of osintAttempts.entries()) {
     if (now - rec.firstTs > 60 * 1000) osintAttempts.delete(k);
   }
-  for (const [k, rec] of otpStore.entries()) {
-    if (now > rec.expiresAt) otpStore.delete(k);
-  }
   for (const [k, rec] of otpAttempts.entries()) {
     if (now - rec.firstTs > 10 * 60 * 1000) otpAttempts.delete(k);
+  }
+  for (const [k, rec] of oauthAttempts.entries()) {
+    if (now - rec.firstTs > 10 * 60 * 1000) oauthAttempts.delete(k);
   }
   for (const [k, rec] of apiAttempts.entries()) {
     if (now - rec.firstTs > 60 * 1000) apiAttempts.delete(k);
@@ -453,6 +685,142 @@ async function countActiveSessions() {
     if (s && now - (s.loginTs || 0) <= SESSION_TTL_MS) count += 1;
   }
   return count;
+}
+
+// ============================================================================
+// OTP KODLARI VƏ OAUTH STATE — Netlify Blobs / data faylları (soyumaya davamlı)
+// ============================================================================
+const OTP_TTL_MS = 5 * 60 * 1000;
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+
+async function readOtpStore() {
+  let raw;
+  try { raw = await readJson(OTP_CODES_FILE, {}); } catch (err) {
+    console.error('[otp] Oxunmadı:', err.message);
+    throw err;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const now = Date.now();
+  for (const [k, rec] of Object.entries(raw)) {
+    if (!rec || typeof rec !== 'object' || now > Number(rec.expiresAt || 0)) delete raw[k];
+  }
+  return raw;
+}
+
+async function writeOtpStore(store) {
+  await writeJson(OTP_CODES_FILE, store);
+}
+
+async function readOAuthStates() {
+  let raw;
+  try { raw = await readJson(OAUTH_STATES_FILE, {}); } catch (err) {
+    console.error('[oauth-state] Oxunmadı:', err.message);
+    throw err;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const now = Date.now();
+  for (const [k, rec] of Object.entries(raw)) {
+    if (!rec || typeof rec !== 'object' || now > Number(rec.expiresAt || 0)) delete raw[k];
+  }
+  return raw;
+}
+
+async function saveOAuthState(state, record) {
+  const states = await readOAuthStates();
+  states[state] = record;
+  // Maksimum 500 aktiv state saxla (yaddaş partlamasının qarşısı)
+  const entries = Object.entries(states);
+  if (entries.length > 500) {
+    entries.sort((a, b) => Number(a[1].createdAt || 0) - Number(b[1].createdAt || 0));
+    for (const [k] of entries.slice(0, entries.length - 500)) delete states[k];
+  }
+  await writeJson(OAUTH_STATES_FILE, states);
+}
+
+async function consumeOAuthState(state) {
+  if (!state || typeof state !== 'string' || !/^[a-f0-9]{32,128}$/i.test(state)) return null;
+  const states = await readOAuthStates();
+  const record = states[state] || null;
+  if (record) {
+    delete states[state];
+    await writeJson(OAUTH_STATES_FILE, states);
+    if (Date.now() > Number(record.expiresAt || 0)) return null;
+  }
+  return record;
+}
+
+// Rol siyasəti: CYBERIQ həmişə SOC Commander; heç bir commander yoxdursa, cari istifadəçi commander olur.
+function applyRolePolicies(users, user) {
+  let changed = false;
+  if (!user) return false;
+  if (String(user.username || '').toUpperCase() === 'CYBERIQ' && user.role !== 'SOC Commander') {
+    user.role = 'SOC Commander';
+    changed = true;
+  }
+  if (user.role !== 'SOC Commander' && Array.isArray(users) && !users.some(u => u !== user && u && u.role === 'SOC Commander')) {
+    user.role = 'SOC Commander';
+    changed = true;
+  }
+  return changed;
+}
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    phone: user.phone,
+    role: user.role
+  };
+}
+
+async function findOrCreateOAuthUser({ provider, idField, providerId, email, displayName, fallbackPrefix }) {
+  if (!providerId || typeof providerId !== 'string' || providerId.length > 255) {
+    throw new Error('Provayder istifadəçi identifikatoru yoxdur.');
+  }
+  if (email !== null && email !== undefined && !normalizeEmail(email)) {
+    throw new Error('Provayder e-poçt ünvanı yanlışdır.');
+  }
+  const normEmail = email ? normalizeEmail(email) : null;
+  const users = await readJson(USERS_FILE, []);
+  let user = users.find(u => u && u[idField] === providerId);
+  if (!user && normEmail) user = users.find(u => u && u.email && String(u.email).toLowerCase() === normEmail);
+
+  if (user) {
+    if (user[idField] && user[idField] !== providerId) {
+      throw new Error('Bu e-poçt ünvanı başqa bir provayder hesabına bağlıdır.');
+    }
+    let changed = false;
+    if (!user[idField]) { user[idField] = providerId; changed = true; }
+    if (normEmail && !user.email) { user.email = normEmail; changed = true; }
+    if (!user.authProvider) { user.authProvider = provider; changed = true; }
+    if (applyRolePolicies(users, user)) changed = true;
+    if (changed) await writeJson(USERS_FILE, users);
+    return user;
+  }
+
+  const isFirstUser = users.length === 0;
+  const cleanName = String(displayName || '').trim();
+  let baseName = cleanName
+    ? cleanName.replace(/[^A-Za-z0-9_-]/g, '_').toUpperCase().slice(0, 22)
+    : (normEmail ? normEmail.split('@')[0].replace(/[^A-Za-z0-9_-]/g, '_').toUpperCase().slice(0, 22) : '');
+  if (baseName.length < 3) baseName = (fallbackPrefix || 'OAUTH') + '_' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  while (users.some(u => u && u.username === baseName)) {
+    baseName = baseName.slice(0, 22) + '_' + crypto.randomBytes(2).toString('hex').toUpperCase();
+  }
+  user = {
+    id: 'usr_' + crypto.randomBytes(8).toString('hex'),
+    username: baseName,
+    email: normEmail || undefined,
+    role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
+    authProvider: provider,
+    createdAt: new Date().toISOString()
+  };
+  user[idField] = providerId;
+  users.push(user);
+  applyRolePolicies(users, user);
+  await writeJson(USERS_FILE, users);
+  return user;
 }
 
 // Şifrə heşləmə köməkçisi (PBKDF2-SHA512, 210k iterasiya)
@@ -1022,29 +1390,25 @@ async function handleRequest(req, res) {
   if (!global.__agLoginAttempts) global.__agLoginAttempts = new Map();
 
   if (pathname === '/api/auth/config' && req.method === 'GET') {
-    const gId = getGoogleClientId();
-    return sendJson(res, 200, {
-      ok: true,
-      googleEnabled: Boolean(gId),
-      googleClientId: gId || null,
-      smsOtpEnabled: Boolean(TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN && TWILIO_FROM),
-      emailOtpEnabled: Boolean(RESEND_API_KEY || (SMTP_USER && SMTP_PASS))
-    });
+    try {
+      const cfg = await getProviderConfig();
+      const session = bearerToken ? await getSession(bearerToken) : null;
+      const isAdmin = Boolean(session && session.role === 'SOC Commander');
+      return sendJson(res, 200, buildPublicAuthConfig(cfg, req, isAdmin));
+    } catch (err) {
+      console.error('[auth-config] config xətası:', err.message);
+      return sendJson(res, 500, { ok: false, error: 'Auth konfiqurasiyası oxunmadı.' });
+    }
   }
 
+  // Google Client ID-nin ayrıca təyin edilməsi (köhnə panel ilə uyğunluq)
   if (pathname === '/api/auth/google-config' && req.method === 'POST') {
     try {
-      const rawRemote = (req.socket && req.socket.remoteAddress) || '';
-      const isLoopback = rawRemote === '127.0.0.1' || rawRemote === '::1' || rawRemote === '::ffff:127.0.0.1';
-      const authHeader = req.headers['authorization'] || '';
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      const session = await getSession(token);
+      const session = bearerToken ? await getSession(bearerToken) : null;
       const isAdmin = Boolean(session && session.role === 'SOC Commander');
-
-      if (!isLoopback && !isAdmin) {
+      if (!isAdmin && !isLocalRequest(req)) {
         return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya SOC Commander bu ayarı dəyişə bilər.' });
       }
-
       const body = await parseBody(req);
       const clientId = String(body.googleClientId || '').trim();
       if (!/^[0-9]{6,20}-[a-z0-9_-]{8,80}\.apps\.googleusercontent\.com$/i.test(clientId)) {
@@ -1053,12 +1417,88 @@ async function handleRequest(req, res) {
           error: 'Düzgün Google OAuth Client ID daxil edin (məs: 1234567890-abc123.apps.googleusercontent.com).'
         });
       }
-
-      runtimeGoogleClientId = clientId;
-      await writeJson(AUTH_CONFIG_FILE, { googleClientId: clientId, updatedAt: new Date().toISOString() });
-      return sendJson(res, 200, { ok: true, googleEnabled: true, googleClientId: clientId });
+      const stored = await loadStoredAuthConfig();
+      await writeJson(AUTH_CONFIG_FILE, {
+        ...stored,
+        googleClientId: clientId,
+        updatedAt: new Date().toISOString(),
+        updatedBy: session ? session.username : 'local'
+      });
+      const cfg = await getProviderConfig();
+      return sendJson(res, 200, { ok: true, ...buildPublicAuthConfig(cfg, req, true) });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'Konfiqurasiya yadda saxlanılmadı: ' + err.message });
+    }
+  }
+
+  // Bütün provayderlərin (Google, Apple, Microsoft, Twilio) təhlükəsiz quraşdırılması
+  if (pathname === '/api/auth/providers-config' && req.method === 'POST') {
+    try {
+      const session = bearerToken ? await getSession(bearerToken) : null;
+      const isAdmin = Boolean(session && session.role === 'SOC Commander');
+      if (!isAdmin && !isLocalRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya SOC Commander provayderləri quraşdıra bilər.' });
+      }
+      const body = await parseBody(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return sendJson(res, 400, { ok: false, error: 'Yanlış konfiqurasiya məlumatı.' });
+      }
+      const stored = await loadStoredAuthConfig();
+      const next = { ...stored };
+      const errors = [];
+      const text = (v) => (typeof v === 'string' ? v.trim() : '');
+
+      const apply = (key, value, test, msg) => {
+        if (value === undefined || value === null) return;
+        const v = text(value);
+        if (!v) return; // boş sahə mövcud dəyəri dəyişmir
+        if (!test.test(v) || v.length > 512) { errors.push(msg); return; }
+        next[key] = v;
+      };
+
+      apply('googleClientId', body.googleClientId, /^[0-9]{6,20}-[a-z0-9_-]{8,80}\.apps\.googleusercontent\.com$/i, 'Google Client ID formatı yanlışdır.');
+      apply('appleClientId', body.appleClientId, /^[A-Za-z0-9][A-Za-z0-9.-]{2,99}$/, 'Apple Service ID formatı yanlışdır (məs: az.aethelguard.web).');
+      apply('appleRedirectUri', body.appleRedirectUri, /^https?:\/\//i, 'Apple Redirect URI düzgün deyil.');
+      apply('microsoftRedirectUri', body.microsoftRedirectUri, /^https?:\/\//i, 'Microsoft Redirect URI düzgün deyil.');
+      apply('microsoftClientId', body.microsoftClientId, /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/, 'Microsoft Client ID formatı yanlışdır.');
+      apply('microsoftClientSecret', body.microsoftClientSecret, /^[\x21-\x7E]{8,256}$/, 'Microsoft Client Secret formatı yanlışdır.');
+      apply('microsoftTenant', body.microsoftTenant, /^[A-Za-z0-9][A-Za-z0-9.-]{1,79}$/, 'Microsoft Tenant formatı yanlışdır (məs: common).');
+      apply('twilioAccountSid', body.twilioAccountSid, /^AC[A-Za-z0-9]{16,40}$/, 'Twilio Account SID formatı yanlışdır (AC ilə başlayır).');
+      apply('twilioAuthToken', body.twilioAuthToken, /^[\x21-\x7E]{8,256}$/, 'Twilio Auth Token formatı yanlışdır.');
+      apply('twilioFrom', body.twilioFrom, /^\+?[0-9A-Za-z][0-9A-Za-z\s.()-]{4,24}$/, 'Twilio From nömrəsi formatı yanlışdır.');
+
+      if (next.appleRedirectUri && !isValidRedirectUri(next.appleRedirectUri)) {
+        errors.push('Apple Redirect URI HTTPS olmalıdır (və ya localhost).');
+      }
+      if (next.microsoftRedirectUri && !isValidRedirectUri(next.microsoftRedirectUri, { requireMsCallback: true })) {
+        errors.push('Microsoft Redirect URI .../api/auth/microsoft/callback ilə bitməlidir və HTTPS olmalıdır (localhost istisna).');
+      }
+      const reqOrigin = getRequestOriginForConfig(req);
+      if (!errors.length && reqOrigin) {
+        for (const [label, rawUri] of [['Apple Redirect URI', next.appleRedirectUri], ['Microsoft Redirect URI', next.microsoftRedirectUri]]) {
+          if (!rawUri) continue;
+          try {
+            if (new URL(rawUri).origin !== reqOrigin) {
+              errors.push(label + ' bu saytın domeninə (' + reqOrigin + ') aid olmalıdır.');
+            }
+          } catch (_) {
+            errors.push(label + ' düzgün URL deyil.');
+          }
+        }
+      }
+      if (body.clearMicrosoftSecret === true) delete next.microsoftClientSecret;
+      if (body.clearTwilioAuthToken === true) delete next.twilioAuthToken;
+
+      if (errors.length) {
+        return sendJson(res, 400, { ok: false, error: errors[0], errors });
+      }
+      next.updatedAt = new Date().toISOString();
+      next.updatedBy = session ? session.username : 'local';
+      await writeJson(AUTH_CONFIG_FILE, next);
+      const cfg = await getProviderConfig();
+      return sendJson(res, 200, { ok: true, ...buildPublicAuthConfig(cfg, req, true) });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: 'Provayder konfiqurasiyası yadda saxlanılmadı: ' + err.message });
     }
   }
 
@@ -1135,6 +1575,7 @@ async function handleRequest(req, res) {
       };
 
       users.push(newUser);
+      applyRolePolicies(users, newUser);
       await writeJson(USERS_FILE, users);
 
       const token = await createSessionForUser(newUser);
@@ -1142,7 +1583,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 201, {
         ok: true,
         token,
-        user: { id: newUser.id, username: newUser.username, email: newUser.email, phone: newUser.phone, role: newUser.role }
+        user: publicUser(newUser)
       });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'Qeydiyyat zamanı xəta: ' + err.message });
@@ -1195,9 +1636,8 @@ async function handleRequest(req, res) {
       }
       global.__agLoginAttempts.delete(attemptKey);
 
-      // Əgər bazada heç bir SOC Commander yoxdursa, daxil olan ilk istifadəçini admin et
-      if (!users.some(u => u.role === 'SOC Commander')) {
-        user.role = 'SOC Commander';
+      // Rol siyasəti: CYBERIQ həmişə SOC Commander; commander yoxdursa, daxil olan istifadəçi commander olur
+      if (applyRolePolicies(users, user)) {
         await writeJson(USERS_FILE, users);
       }
 
@@ -1206,7 +1646,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 200, {
         ok: true,
         token,
-        user: { id: user.id, username: user.username, email: user.email, phone: user.phone, role: user.role }
+        user: publicUser(user)
       });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'Giriş zamanı xəta: ' + err.message });
@@ -1215,26 +1655,29 @@ async function handleRequest(req, res) {
 
   // REAL GOOGLE OAUTH 2.0 (Google Identity Services ID Token verification)
   if (pathname === '/api/auth/google' && req.method === 'POST') {
-    const activeGoogleClientId = getGoogleClientId();
-    if (!activeGoogleClientId) {
-      return sendJson(res, 501, {
-        ok: false,
-        error: 'Google OAuth aktiv deyil: Google Client ID təyin edilməyib.'
-      });
-    }
     try {
+      const cfg = await getProviderConfig();
+      const activeGoogleClientId = cfg.googleClientId;
+      if (!activeGoogleClientId) {
+        return sendJson(res, 501, { ok: false, error: 'Google OAuth aktiv deyil: Google Client ID təyin edilməyib.' });
+      }
       const body = await parseBody(req);
       const credential = String(body.credential || '').trim();
       if (!credential || credential.length > 8192) {
         return sendJson(res, 400, { ok: false, error: 'Google ID token təqdim edilməyib.' });
       }
 
-      const verifyRes = await fetchHttps(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, { timeout: 6000 });
-      if (verifyRes.status !== 200) {
-        return sendJson(res, 401, { ok: false, error: 'Google token təsdiqlənmədi.' });
+      let info;
+      if (TEST_HOOKS && process.env.AG_TEST_GOOGLE_TOKENINFO) {
+        info = JSON.parse(process.env.AG_TEST_GOOGLE_TOKENINFO);
+      } else {
+        const verifyRes = await fetchHttps(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, { timeout: 6000 });
+        if (verifyRes.status !== 200) {
+          return sendJson(res, 401, { ok: false, error: 'Google token təsdiqlənmədi.' });
+        }
+        info = JSON.parse(verifyRes.data);
       }
-      const info = JSON.parse(verifyRes.data);
-      if (info.aud !== activeGoogleClientId || info.email_verified !== 'true' || !info.email) {
+      if (info.aud !== activeGoogleClientId || String(info.email_verified) !== 'true' || !info.email) {
         return sendJson(res, 401, { ok: false, error: 'Google token uyğunluğu və ya e-poçt təsdiqi uğursuz oldu.' });
       }
       if (info.iss && !['accounts.google.com', 'https://accounts.google.com'].includes(String(info.iss))) {
@@ -1245,7 +1688,8 @@ async function handleRequest(req, res) {
       }
 
       const email = normalizeEmail(info.email);
-      const googleSub = String(info.sub || '');
+      if (!email) return sendJson(res, 400, { ok: false, error: 'Google e-poçt ünvanı yanlışdır.' });
+      const googleSub = String(info.sub || '').slice(0, 255);
       const users = await readJson(USERS_FILE, []);
       let user = users.find(u => (googleSub && u.googleSub === googleSub) || (email && u.email && u.email.toLowerCase() === email));
 
@@ -1260,39 +1704,246 @@ async function handleRequest(req, res) {
           id: 'usr_' + crypto.randomBytes(8).toString('hex'),
           username: baseName,
           email,
-          googleSub,
+          googleSub: googleSub || undefined,
           role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
           authProvider: 'google',
           createdAt: new Date().toISOString()
         };
         users.push(user);
+        applyRolePolicies(users, user);
         await writeJson(USERS_FILE, users);
       } else {
+        if (user.googleSub && googleSub && user.googleSub !== googleSub) {
+          return sendJson(res, 409, { ok: false, error: 'Bu e-poçt başqa Google hesabına bağlıdır.' });
+        }
         let changed = false;
         if (!user.googleSub && googleSub) { user.googleSub = googleSub; changed = true; }
-        if (user.role !== 'SOC Commander' && !users.some(u => u.role === 'SOC Commander')) {
-          user.role = 'SOC Commander';
-          changed = true;
-        }
+        if (applyRolePolicies(users, user)) changed = true;
         if (changed) await writeJson(USERS_FILE, users);
       }
 
       const token = await createSessionForUser(user);
-      return sendJson(res, 200, {
-        ok: true,
-        token,
-        user: { id: user.id, username: user.username, email: user.email, phone: user.phone, role: user.role }
-      });
+      return sendJson(res, 200, { ok: true, token, user: publicUser(user) });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'Google girişi zamanı xəta: ' + err.message });
     }
   }
 
-  // REAL OTP REQUEST (SMS via Twilio / Email via Resend)
+  // APPLE SIGN IN (Sign in with Apple JS → ID token RS256 + Apple JWKS)
+  if (pathname === '/api/auth/apple' && req.method === 'POST') {
+    try {
+      const ipKey = String(clientIp).split(',')[0].trim();
+      if (isRateLimited(oauthAttempts, 'apple:' + ipKey, 30, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { ok: false, error: 'Çox sayda Apple giriş cəhdi. Bir az sonra yenidən cəhd edin.' });
+      }
+      const cfg = await getProviderConfig();
+      if (!cfg.appleClientId) {
+        return sendJson(res, 501, { ok: false, error: 'Apple ilə giriş hələ aktiv deyil. SOC Commander provayder quraşdırmasında Apple Service ID əlavə etməlidir.' });
+      }
+      const body = await parseBody(req);
+      const idToken = String(body.idToken || body.identityToken || body.credential || '').trim();
+      if (!idToken || idToken.length > 16384) {
+        return sendJson(res, 400, { ok: false, error: 'Apple ID token təqdim edilməyib.' });
+      }
+      let claims;
+      try {
+        claims = await verifyOAuthJwt(idToken, {
+          jwksUrl: 'https://appleid.apple.com/auth/keys',
+          testJwksEnv: 'AG_TEST_APPLE_JWKS_JSON',
+          issuer: 'https://appleid.apple.com',
+          audience: cfg.appleClientId
+        });
+      } catch (verifyErr) {
+        console.warn('[auth-apple] Token rədd edildi:', verifyErr.message);
+        return sendJson(res, 401, { ok: false, error: 'Apple tokeni təsdiqlənmədi.' });
+      }
+      if (claims.email && claims.email_verified !== undefined &&
+          String(claims.email_verified) !== 'true' && claims.email_verified !== true) {
+        return sendJson(res, 401, { ok: false, error: 'Apple e-poçt ünvanı təsdiqlənməyib.' });
+      }
+      const appleSub = String(claims.sub || '').slice(0, 255);
+      const email = claims.email ? normalizeEmail(claims.email) : null;
+      const bodyUser = body.user && typeof body.user === 'object' ? body.user : {};
+      const displayName = [bodyUser.name && (bodyUser.name.firstName || bodyUser.name.lastName), claims.name].filter(Boolean).join(' ').trim();
+
+      let user;
+      try {
+        user = await findOrCreateOAuthUser({
+          provider: 'apple',
+          idField: 'appleSub',
+          providerId: appleSub,
+          email,
+          displayName,
+          fallbackPrefix: 'APPLE'
+        });
+      } catch (e) {
+        return sendJson(res, 409, { ok: false, error: e.message });
+      }
+      const token = await createSessionForUser(user);
+      return sendJson(res, 200, { ok: true, token, user: publicUser(user) });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: 'Apple girişi zamanı xəta: ' + err.message });
+    }
+  }
+
+  // MICROSOFT OAUTH 2.0 — authorization code + PKCE + state + nonce (server-side)
+  if (pathname === '/api/auth/microsoft/start' && req.method === 'GET') {
+    try {
+      const ipKey = String(clientIp).split(',')[0].trim();
+      if (isRateLimited(oauthAttempts, 'ms-start:' + ipKey, 30, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { ok: false, error: 'Çox sayda Microsoft giriş cəhdi. Bir az sonra yenidən cəhd edin.' });
+      }
+      const cfg = await getProviderConfig();
+      if (!cfg.microsoftClientId) {
+        return sendJson(res, 501, { ok: false, error: 'Microsoft ilə giriş hələ aktiv deyil. SOC Commander provayder quraşdırmasında Microsoft Client ID əlavə etməlidir.' });
+      }
+      const baseUrl = getRequestBaseUrl(req);
+      const redirectUri = cfg.microsoftRedirectUri || (baseUrl + '/api/auth/microsoft/callback');
+      if (!isValidRedirectUri(redirectUri, { requireMsCallback: true })) {
+        return sendJson(res, 500, { ok: false, error: 'Microsoft Redirect URI konfiqurasiyası yanlışdır.' });
+      }
+      const frontendOrigin = new URL(baseUrl).origin;
+      const state = crypto.randomBytes(24).toString('hex');
+      const nonce = crypto.randomBytes(24).toString('hex');
+      const codeVerifier = crypto.randomBytes(48).toString('base64url');
+      const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+      const tenant = cfg.microsoftTenant || 'common';
+      await saveOAuthState(state, {
+        provider: 'microsoft',
+        clientId: cfg.microsoftClientId,
+        tenant,
+        redirectUri,
+        codeVerifier,
+        nonce,
+        frontendOrigin,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + OAUTH_STATE_TTL_MS
+      });
+      const params = new URLSearchParams({
+        client_id: cfg.microsoftClientId,
+        response_type: 'code',
+        redirect_uri: redirectUri,
+        response_mode: 'query',
+        scope: 'openid profile email User.Read',
+        state,
+        nonce,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
+        prompt: 'select_account'
+      });
+      const authUrl = 'https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/authorize?' + params.toString();
+      return sendJson(res, 200, { ok: true, url: authUrl, state, expiresIn: Math.floor(OAUTH_STATE_TTL_MS / 1000) });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: 'Microsoft girişi başladılmadı: ' + err.message });
+    }
+  }
+
+  if (pathname === '/api/auth/microsoft/callback' && req.method === 'GET') {
+    let stateRec = null;
+    let provider = 'microsoft';
+    try {
+      const q = parsedUrl.searchParams;
+      const state = String(q.get('state') || '');
+      stateRec = await consumeOAuthState(state);
+      if (!stateRec || stateRec.provider !== 'microsoft') {
+        return sendOAuthHtml(res, 400, oauthResultPage({ ok: false, provider, error: 'Microsoft giriş sessiyasının müddəti bitib. Yenidən cəhd edin.', targetOrigin: '' }));
+      }
+      const frontendOrigin = String(stateRec.frontendOrigin || '');
+      const qErr = q.get('error');
+      if (qErr) {
+        const friendly = qErr === 'access_denied' ? 'Microsoft girişi istifadəçi tərəfindən ləğv edildi.' : 'Microsoft girişi tamamlanmadı.';
+        return sendOAuthHtml(res, 400, oauthResultPage({ ok: false, provider, error: friendly, frontendOrigin }));
+      }
+      const code = String(q.get('code') || '');
+      if (!code || code.length > 4096) {
+        return sendOAuthHtml(res, 400, oauthResultPage({ ok: false, provider, error: 'Microsoft təsdiq kodu yoxdur.', frontendOrigin }));
+      }
+      const cfg = await getProviderConfig();
+      const tenant = stateRec.tenant || cfg.microsoftTenant || 'common';
+      const clientId = stateRec.clientId || cfg.microsoftClientId;
+      const clientSecret = cfg.microsoftClientSecret || '';
+      if (!clientId) {
+        return sendOAuthHtml(res, 400, oauthResultPage({ ok: false, provider, error: 'Microsoft provayderi konfiqurasiyası tapılmadı.', frontendOrigin }));
+      }
+      const form = new URLSearchParams({
+        client_id: clientId,
+        scope: 'openid profile email User.Read',
+        code,
+        redirect_uri: stateRec.redirectUri,
+        grant_type: 'authorization_code',
+        code_verifier: stateRec.codeVerifier
+      });
+      if (clientSecret) form.set('client_secret', clientSecret);
+
+      let tokenRes;
+      if (TEST_HOOKS && (process.env.AG_TEST_MS_TOKEN_RESPONSE || process.env.AG_TEST_MS_TOKEN_RESPONSE_FILE)) {
+        let hookRaw = process.env.AG_TEST_MS_TOKEN_RESPONSE || '';
+        if (process.env.AG_TEST_MS_TOKEN_RESPONSE_FILE) {
+          hookRaw = fs.readFileSync(process.env.AG_TEST_MS_TOKEN_RESPONSE_FILE, 'utf8');
+        }
+        tokenRes = { status: 200, headers: {}, data: hookRaw };
+      } else {
+        tokenRes = await postHttpsFormOrJson(
+          'https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/token',
+          { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString(), timeout: 8000 }
+        );
+      }
+      if (tokenRes.status < 200 || tokenRes.status >= 300) {
+        console.warn('[auth-microsoft] Token mübadiləsi uğursuz:', tokenRes.status);
+        return sendOAuthHtml(res, 502, oauthResultPage({ ok: false, provider, error: 'Microsoft token mübadiləsi uğursuz oldu.', frontendOrigin }));
+      }
+      let tokenJson;
+      try { tokenJson = JSON.parse(tokenRes.data); } catch (_) { tokenJson = null; }
+      const idToken = tokenJson && typeof tokenJson.id_token === 'string' ? tokenJson.id_token : '';
+      if (!idToken) {
+        return sendOAuthHtml(res, 502, oauthResultPage({ ok: false, provider, error: 'Microsoft ID tokeni alınmadı.', frontendOrigin }));
+      }
+      const tenantForIssuer = /^(common|organizations|consumers)$/i.test(tenant) ? '[^/]+' : tenant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const msIssuerRe = /^https:\/\/login\.microsoftonline\.com\/[0-9a-f-]{36}\/v2\.0$/i;
+      let claims;
+      try {
+        claims = await verifyOAuthJwt(idToken, {
+          jwksUrl: 'https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/discovery/v2.0/keys',
+          testJwksEnv: 'AG_TEST_MS_JWKS_JSON',
+          issuer: msIssuerRe,
+          audience: clientId,
+          nonce: stateRec.nonce
+        });
+      } catch (verifyErr) {
+        console.warn('[auth-microsoft] ID token rədd edildi:', verifyErr.message);
+        return sendOAuthHtml(res, 401, oauthResultPage({ ok: false, provider, error: 'Microsoft ID tokeni təsdiqlənmədi.', frontendOrigin }));
+      }
+      const msId = String(claims.oid || claims.sub || '').slice(0, 255);
+      const rawEmail = claims.email || claims.preferred_username || claims.upn || '';
+      let email = rawEmail ? normalizeEmail(rawEmail) : null;
+      if (rawEmail && !email) email = null;
+      const displayName = claims.name || claims.given_name || '';
+      let user;
+      try {
+        user = await findOrCreateOAuthUser({
+          provider: 'microsoft',
+          idField: 'microsoftId',
+          providerId: msId,
+          email,
+          displayName,
+          fallbackPrefix: 'MS'
+        });
+      } catch (e) {
+        return sendOAuthHtml(res, 409, oauthResultPage({ ok: false, provider, error: e.message, frontendOrigin }));
+      }
+      const token = await createSessionForUser(user);
+      return sendOAuthHtml(res, 200, oauthResultPage({ ok: true, provider, token, user: user.username, frontendOrigin }));
+    } catch (err) {
+      console.error('[auth-microsoft] Callback xətası:', err.message);
+      return sendOAuthHtml(res, 500, oauthResultPage({ ok: false, provider, error: 'Microsoft girişi zamanı server xətası.', frontendOrigin: stateRec && stateRec.frontendOrigin }));
+    }
+  }
+
+  // REAL OTP REQUEST (SMS via Twilio / Email via SMTP/Resend) — persistent in Blobs/files
   if (pathname === '/api/auth/otp/request' && req.method === 'POST') {
     try {
       const ipKey = String(clientIp).split(',')[0].trim();
-      if (isRateLimited(otpAttempts, ipKey, 5, 10 * 60 * 1000)) {
+      if (isRateLimited(otpAttempts, 'otp-req:' + ipKey, 8, 10 * 60 * 1000)) {
         return sendJson(res, 429, { ok: false, error: 'Çox sayda OTP sorğusu. 10 dəqiqə sonra yenidən cəhd edin.' });
       }
 
@@ -1305,44 +1956,47 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { ok: false, error: 'Düzgün Gmail/Email və ya telefon nömrəsi (+994...) daxil edin.' });
       }
 
+      const cfg = await getProviderConfig();
       const code = String(crypto.randomInt(100000, 1000000));
       const key = asEmail || asPhone;
 
       if (asPhone) {
-        if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_FROM) {
+        if (!cfg.twilioAccountSid || !cfg.twilioAuthToken || !cfg.twilioFrom) {
           return sendJson(res, 501, {
             ok: false,
-            error: 'Real SMS göndərişi üçün serverdə TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN və TWILIO_FROM təyin edilməlidir. Telefon + şifrə ilə giriş isə dərhal işləyir.'
+            error: 'SMS göndərişi hələ aktiv deyil. SOC Commander provayder quraşdırmasında Twilio hesabını əlavə etməlidir. Telefon + şifrə ilə giriş isə dərhal işləyir.'
           });
         }
-        const formBody = new URLSearchParams({
-          To: asPhone,
-          From: TWILIO_FROM,
-          Body: `AethelGuard SOC təsdiq kodunuz: ${code} (5 dəqiqə etibarlıdır).`
-        }).toString();
-        const authBasic = Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64');
-        const twRes = await postHttpsFormOrJson(
-          `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(TWILIO_ACCOUNT_SID)}/Messages.json`,
-          {
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': `Basic ${authBasic}` },
-            body: formBody
+        if (!(TEST_HOOKS && process.env.AG_TEST_SMS_OK === '1')) {
+          const formBody = new URLSearchParams({
+            To: asPhone,
+            From: cfg.twilioFrom,
+            Body: `AethelGuard SOC təsdiq kodunuz: ${code} (5 dəqiqə etibarlıdır).`
+          }).toString();
+          const authBasic = Buffer.from(`${cfg.twilioAccountSid}:${cfg.twilioAuthToken}`).toString('base64');
+          const twRes = await postHttpsFormOrJson(
+            `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(cfg.twilioAccountSid)}/Messages.json`,
+            {
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Authorization': `Basic ${authBasic}` },
+              body: formBody
+            }
+          );
+          if (twRes.status < 200 || twRes.status >= 300) {
+            return sendJson(res, 502, { ok: false, error: 'SMS provayderi kodu göndərə bilmədi.' });
           }
-        );
-        if (twRes.status < 200 || twRes.status >= 300) {
-          return sendJson(res, 502, { ok: false, error: 'SMS provayderi kodu göndərə bilmədi.' });
         }
       } else if (asEmail) {
-        if (SMTP_USER && SMTP_PASS) {
+        if (cfg.smtpUser && cfg.smtpPass) {
           await sendSmtpTlsEmail({
             host: SMTP_HOST,
             port: SMTP_PORT,
-            user: SMTP_USER,
-            pass: SMTP_PASS,
+            user: cfg.smtpUser,
+            pass: cfg.smtpPass,
             to: asEmail,
             subject: 'AethelGuard SOC — Təsdiq Kodu',
             text: `AethelGuard SOC giriş təsdiq kodunuz: ${code}\nKod 5 dəqiqə ərzində etibarlıdır.`
           });
-        } else if (RESEND_API_KEY) {
+        } else if (cfg.resendApiKey) {
           const emailPayload = JSON.stringify({
             from: EMAIL_FROM,
             to: [asEmail],
@@ -1350,7 +2004,7 @@ async function handleRequest(req, res) {
             text: `AethelGuard SOC giriş təsdiq kodunuz: ${code}\nKod 5 dəqiqə ərzində etibarlıdır.`
           });
           const rRes = await postHttpsFormOrJson('https://api.resend.com/emails', {
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${RESEND_API_KEY}` },
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.resendApiKey}` },
             body: emailPayload
           });
           if (rRes.status < 200 || rRes.status >= 300) {
@@ -1359,20 +2013,27 @@ async function handleRequest(req, res) {
         } else {
           return sendJson(res, 501, {
             ok: false,
-            error: 'Real Gmail/Email OTP göndərişi üçün .env faylında SMTP_USER/SMTP_PASS (Gmail App Password) və ya RESEND_API_KEY təyin edilməlidir. Gmail + şifrə ilə giriş isə dərhal işləyir.'
+            error: 'E-poçt OTP göndərişi hələ aktiv deyil. Serverdə SMTP_USER/SMTP_PASS və ya RESEND_API_KEY təyin edilməlidir. E-poçt + şifrə ilə giriş isə dərhal işləyir.'
           });
         }
       }
 
-      otpStore.set(key, {
+      const otpAll = await readOtpStore();
+      otpAll[key] = {
         codeHash: crypto.createHash('sha256').update(code).digest('hex'),
         kind: asEmail ? 'email' : 'phone',
         target: key,
         attempts: 0,
-        expiresAt: Date.now() + 5 * 60 * 1000
-      });
+        createdAt: Date.now(),
+        expiresAt: Date.now() + OTP_TTL_MS
+      };
+      await writeOtpStore(otpAll);
 
-      return sendJson(res, 200, { ok: true, message: '6 rəqəmli təsdiq kodu göndərildi.' });
+      const responseBody = { ok: true, message: '6 rəqəmli təsdiq kodu göndərildi.' };
+      if (process.env.AG_OTP_DEBUG === '1' && isLocalRequest(req)) {
+        responseBody.debugCode = code;
+      }
+      return sendJson(res, 200, responseBody);
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'OTP göndərilməsi xətası: ' + err.message });
     }
@@ -1380,6 +2041,10 @@ async function handleRequest(req, res) {
 
   if (pathname === '/api/auth/otp/verify' && req.method === 'POST') {
     try {
+      const ipKey = String(clientIp).split(',')[0].trim();
+      if (isRateLimited(otpAttempts, 'otp-verify:' + ipKey, 30, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { ok: false, error: 'Çox sayda kod yoxlama cəhdi. 10 dəqiqə sonra yenidən cəhd edin.' });
+      }
       const body = await parseBody(req);
       const rawTarget = String(body.target || '').trim();
       const code = String(body.code || '').trim();
@@ -1389,25 +2054,31 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { ok: false, error: 'Hədəf və 6 rəqəmli kod düzgün daxil edilməlidir.' });
       }
 
-      const rec = otpStore.get(key);
-      if (!rec || Date.now() > rec.expiresAt) {
-        otpStore.delete(key);
+      const otpAll = await readOtpStore();
+      const rec = otpAll[key];
+      if (!rec || Date.now() > Number(rec.expiresAt || 0)) {
+        if (rec) { delete otpAll[key]; await writeOtpStore(otpAll); }
         return sendJson(res, 401, { ok: false, error: 'Kodun müddəti bitib və ya tapılmadı.' });
       }
 
-      rec.attempts += 1;
+      rec.attempts = Number(rec.attempts || 0) + 1;
       if (rec.attempts > 5) {
-        otpStore.delete(key);
+        delete otpAll[key];
+        await writeOtpStore(otpAll);
         return sendJson(res, 429, { ok: false, error: 'Çox sayda yanlış kod cəhdi. Yeni kod istəyin.' });
       }
 
       const testHash = crypto.createHash('sha256').update(code).digest();
-      const realHash = Buffer.from(rec.codeHash, 'hex');
-      if (!crypto.timingSafeEqual(testHash, realHash)) {
+      const realHash = Buffer.from(String(rec.codeHash || ''), 'hex');
+      if (realHash.length !== testHash.length || !crypto.timingSafeEqual(testHash, realHash)) {
+        otpAll[key] = rec;
+        await writeOtpStore(otpAll);
         return sendJson(res, 401, { ok: false, error: 'Təsdiq kodu yanlışdır.' });
       }
 
-      otpStore.delete(key);
+      delete otpAll[key];
+      await writeOtpStore(otpAll);
+
       const users = await readJson(USERS_FILE, []);
       let user = users.find(u =>
         (rec.kind === 'email' && u.email && u.email.toLowerCase() === key) ||
@@ -1433,15 +2104,14 @@ async function handleRequest(req, res) {
           createdAt: new Date().toISOString()
         };
         users.push(user);
+        applyRolePolicies(users, user);
+        await writeJson(USERS_FILE, users);
+      } else if (applyRolePolicies(users, user)) {
         await writeJson(USERS_FILE, users);
       }
 
       const token = await createSessionForUser(user);
-      return sendJson(res, 200, {
-        ok: true,
-        token,
-        user: { id: user.id, username: user.username, email: user.email, phone: user.phone, role: user.role }
-      });
+      return sendJson(res, 200, { ok: true, token, user: publicUser(user) });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: 'OTP doğrulama xətası: ' + err.message });
     }
@@ -1453,20 +2123,28 @@ async function handleRequest(req, res) {
     const session = await getSession(token);
 
     if (session) {
-      // Admin yoxdursa, aktiv sessiya sahibini avtomatik SOC Commander et
-      if (session.role !== 'SOC Commander') {
-        try {
-          const users = await readJson(USERS_FILE, []);
-          if (!users.some(u => u.role === 'SOC Commander')) {
-            const idx = users.findIndex(u => u.id === session.userId);
-            if (idx !== -1) {
-              users[idx].role = 'SOC Commander';
-              session.role = 'SOC Commander';
-              await writeJson(USERS_FILE, users);
-              await saveSession(token, session);
-            }
-          }
-        } catch (_) {}
+      // Rol siyasəti: CYBERIQ və admin yoxdursa cari istifadəçi → SOC Commander
+      try {
+        if (String(session.username || '').toUpperCase() === 'CYBERIQ' && session.role !== 'SOC Commander') {
+          session.role = 'SOC Commander';
+          await saveSession(token, session);
+        }
+        const users = await readJson(USERS_FILE, []);
+        const idx = users.findIndex(u => u.id === session.userId);
+        if (idx !== -1) {
+          const dbUser = users[idx];
+          let changed = applyRolePolicies(users, dbUser);
+          let sessionChanged = false;
+          if (dbUser.role !== session.role) { session.role = dbUser.role; sessionChanged = true; }
+          if (dbUser.username !== session.username) { session.username = dbUser.username; sessionChanged = true; }
+          if (dbUser.email !== session.email) { session.email = dbUser.email || null; sessionChanged = true; }
+          if ((dbUser.phone || null) !== (session.phone || null)) { session.phone = dbUser.phone || null; sessionChanged = true; }
+          if (changed) await writeJson(USERS_FILE, users);
+          if (sessionChanged) await saveSession(token, session);
+          return sendJson(res, 200, { ok: true, user: { ...session, ...publicUser(dbUser) } });
+        }
+      } catch (err) {
+        console.error('[auth-me] sinxronizasiya xətası:', err.message);
       }
       return sendJson(res, 200, { ok: true, user: session });
     }
@@ -1671,6 +2349,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 400, { ok: false, error: 'Etibarlı E.164 nömrə daxil edin (məs: +994501234567).' });
     }
     const digits = cleaned.slice(1);
+    const phoneCfg = await getProviderConfig().catch(() => ({}));
 
     const COUNTRY_META = {
       '994': { country: 'Azerbaijan', iso: 'AZ', tz: 'Asia/Baku (UTC+4)' },
@@ -1747,9 +2426,9 @@ async function handleRequest(req, res) {
     }
 
     let callerName = null;
-    if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN) {
+    if (phoneCfg.twilioAccountSid && phoneCfg.twilioAuthToken) {
       try {
-        const auth = Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64');
+        const auth = Buffer.from(`${phoneCfg.twilioAccountSid}:${phoneCfg.twilioAuthToken}`).toString('base64');
         const twRes = await fetchHttps(`https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(cleaned)}?Fields=line_type_intelligence,caller_name`, {
           timeout: 5500,
           headers: { Authorization: `Basic ${auth}`, Accept: 'application/json' }
@@ -1814,7 +2493,7 @@ async function handleRequest(req, res) {
       liveProvider: liveSources.join(' + '),
       providersConfigured: {
         numverify: Boolean(NUMVERIFY_API_KEY),
-        twilio: Boolean(TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN),
+        twilio: Boolean(phoneCfg.twilioAccountSid && phoneCfg.twilioAuthToken),
         ipqs: Boolean(IPQS_API_KEY),
         internalContacts: fs.existsSync(CONTACTS_FILE)
       },
