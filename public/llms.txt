@@ -28,7 +28,7 @@ He builds the AethelGuard cybersecurity project (aethelguardcs.com) and its web 
 ## Team
 
 - Murad Osmanov — Pentester — LinkedIn: https://www.linkedin.com/in/murat-osmanov-3274ba413/
-- Ulvi Ahadov — Pentester — LinkedIn: https://www.linkedin.com/in/uahadov/
+- Ulvi Ahadov — Contributor — LinkedIn: https://www.linkedin.com/in/uahadov/
 
 ## About AethelGuard
 
@@ -39,7 +39,7 @@ AethelGuard is a single-page cybersecurity platform with four languages (Azerbai
 - A MITRE ATT&CK matrix overview
 - An interactive SOC CLI terminal
 - Optional accounts (email/username, one-time code, Google, Apple, Microsoft and phone/SMS sign-in) with server-side sessions
-- Guest-friendly 4D scroll depth visuals, neon typography, a 3D animated Aegis Nova logo and New Year 2027 accents
+- Guest-friendly 4D scroll depth visuals, neon typography, a 3D animated Aegis Nova logo and New Year 2027 accents (light snow + five separate 3D scroll ornaments: tree, star, snowflake, baubles, gift; desktop only, disabled under prefers-reduced-motion)
 
 ## Access model
 

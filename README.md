@@ -41,7 +41,8 @@ və Chrome brauzerinizdə bu ünvana daxil olun:
    * Google, Apple və Microsoft ilə giriş; telefon/e-poçt OTP kodları Netlify Blobs-da saxlanılır (soyumaya davamlı).
    * Microsoft girişi authorization code + PKCE + state + nonce ilə serverdə tamamlanır; Apple ID tokeni RS256/JWKS ilə yoxlanılır.
    * Rol ierarxiyası: `CYBER_C` həmişə **Baş Admin** (ən üst, yeganə), `CYBERIQ` həmişə **Admin** (onun altında). Role nəzarəti login, OAuth/OTP və `/api/auth/me` zamanı serverdə tətbiq olunur; başqa hesaba `Baş Admin` rolunun verilməsi avtomatik `Admin`-ə endirilir.
-   * Komanda: **Murad Osmanov** (Pentester, https://www.linkedin.com/in/murat-osmanov-3274ba413/) və **Ulvi Ahadov** (Pentester, https://www.linkedin.com/in/uahadov/).
+   * Komanda: **Murad Osmanov** (Pentester, https://www.linkedin.com/in/murat-osmanov-3274ba413/) və **Ulvi Ahadov** (Contributor, https://www.linkedin.com/in/uahadov/).
+   * Yeni il 2027 dekoru: yüngül qar effekti + ayrı-ayrı 5 ədəd 3D scroll aksesuarı (Milad ağacı, ulduz, qar dənəciyi, şar və hədiyyə qutusu). Hər ornament öz sürəti/3D fırlanması ilə scroll-a reaksiya verir; 1200px-dən aşağı ekranlarda və `prefers-reduced-motion` rejimində gizlənir.
    * Baş Admin, Admin və ya lokal administrator (`localhost`) üçün "Provayder quraşdırması" paneli: Google, Apple, Microsoft, Twilio açarlarını serverdə saxlamaq üçün `/api/auth/providers-config`.
    * `.env` dəyərləri panel dəyərlərindən üstündür. Ətraflı: `.env.example`.
 8. **VirusTotal & AlienVault OTX Proxy (`/api/vt-scan`):**
