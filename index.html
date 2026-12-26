@@ -74,7 +74,7 @@
   <!-- Google Fonts: Cormorant Garamond, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <!-- Globe.gl 3D WebGL Engine -->
   <script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js" crossorigin="anonymous"></script>
@@ -2104,8 +2104,104 @@
       .ag-quota-panel { grid-template-columns: 1fr; padding: 21px; }
       .ag-quota-actions { min-width: 0; }
     }
+
+    /* ==========================================================================
+       REFINED CALM LUXURY — restrained typography, warm champagne accents
+       ========================================================================== */
+    :root {
+      --font-neon-display: var(--font-serif);
+      --font-neon-body: var(--font-sans);
+      --neon-cyan: #D8BA74;
+      --neon-cyan-bright: #F3E6C1;
+      --neon-violet: #8FA6B8;
+      --neon-glow: 0 0 14px rgba(216, 186, 116, .16);
+      --neon-border: rgba(216, 186, 116, .24);
+      --neon-panel: rgba(10, 15, 23, .82);
+    }
+    body { font-family: var(--font-sans); letter-spacing: .005em; }
+    h1, h2, h3, h4, h5, h6,
+    .section-title, .hero-title, .tool-title { font-family: var(--font-serif); letter-spacing: .2px; }
+
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      background: var(--gold-text-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(216, 186, 116, .26));
+    }
+    .brand-text span { font-family: var(--font-mono); white-space: nowrap; }
+    button, input, select, textarea, label, .nav-links a { font-family: var(--font-sans); }
+    .nav-links a { font-size: .78rem; letter-spacing: .55px; }
+
+    .nav-container { border-bottom-color: rgba(216, 186, 116, .16); box-shadow: 0 8px 28px rgba(0, 0, 0, .20); }
+    .nav-container.scrolled { border-bottom-color: rgba(216, 186, 116, .26); box-shadow: 0 10px 32px rgba(0, 0, 0, .40); }
+    .nav-links a:hover, .nav-links a.active { color: #F6E9C3; text-shadow: 0 0 14px rgba(216, 186, 116, .22); }
+
+    .section-container { padding: 80px 44px; }
+    .section-header { margin-bottom: 42px; }
+    .section-title { font-size: 2.65rem; font-weight: 500; letter-spacing: .2px; text-shadow: 0 2px 20px rgba(4, 7, 12, .45); }
+    .hero-title { text-shadow: 0 2px 24px rgba(4, 7, 12, .55); }
+    .hero-title em {
+      background: linear-gradient(120deg, #FFF9E4 0%, #EBD292 55%, #C9A45C 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 10px rgba(216, 186, 116, .22));
+      animation-duration: 26s;
+    }
+    .tool-title { font-weight: 500; text-shadow: none; }
+    .service-title { text-shadow: none; }
+
+    .section-eyebrow, .tool-kicker, .hero-eyebrow { color: #9CC8BC; text-shadow: none; }
+    .section-eyebrow::after {
+      background: linear-gradient(to right, rgba(156, 200, 188, .60), rgba(216, 186, 116, .32), transparent);
+      box-shadow: none;
+    }
+
+    .tool-card, .threat-map-wrapper, .service-card, .stat-card, .auth-card, .modal-content {
+      border-color: rgba(216, 186, 116, .18);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(250, 240, 212, .035);
+    }
+    .tool-card:hover, .service-card:hover, .stat-card:hover {
+      border-color: rgba(216, 186, 116, .42);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .40), 0 0 24px rgba(216, 186, 116, .08);
+    }
+    .lux-btn:hover, .map-btn:hover, .preset-pill:hover, .copy-out-btn:hover {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 1px rgba(216, 186, 116, .10), 0 0 18px rgba(216, 186, 116, .10);
+    }
+    input:focus, select:focus, textarea:focus,
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 4px rgba(216, 186, 116, .10);
+    }
+    .quiet-telemetry-strip, .map-header-hud, .terminal, .terminal-output { border-color: rgba(216, 186, 116, .14); }
+    ::selection { color: #0D121B; background: rgba(216, 186, 116, .78); }
+
+    /* Calmer footer — breathing room, no overlap with back-to-top or status pill */
+    .lux-footer { padding: 44px 40px 78px; background: #090E16; }
+    .footer-inner { align-items: flex-start; gap: 28px; }
+    .footer-copyright { color: var(--text-secondary); opacity: .78; font-size: .8rem; }
+    .ag-credits { font-size: .73rem; color: var(--text-secondary); opacity: .82; margin-top: 10px; line-height: 1.7; }
+    .footer-privacy-note { margin-top: 10px; max-width: 640px; font-size: .71rem; line-height: 1.65; color: var(--text-secondary); opacity: .68; }
+    .footer-status-pill { font-size: .69rem; gap: 8px; padding-top: 4px; max-width: 100%; flex-wrap: wrap; }
+
+    @media (max-width: 1180px) { .hero-section { padding-top: 56px; } }
+    @media (max-width: 992px) { .section-container { padding: 60px 20px; } }
+    @media (max-width: 820px) {
+      .section-title { font-size: 2.2rem; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 18px; }
+    }
+    @media (max-width: 600px) {
+      .section-container { padding: 44px 16px; }
+      .section-title { font-size: 1.85rem; }
+      .tool-title { font-size: 1.6rem; }
+      .lux-footer { padding: 34px 18px 88px; }
+      .footer-status-pill { font-size: .64rem; line-height: 1.6; }
+    }
     .nav-mobile-lang { display: none; }
-    @media (max-width: 1080px) {
+    @media (max-width: 1400px) {
       .nav-links {
         display: none; position: absolute; top: 100%; left: 16px; right: 16px;
         background: #0A0D14; border: 1px solid var(--border-subtle); border-radius: 8px;
