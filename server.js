@@ -48,6 +48,7 @@ if (!fs.existsSync(DATA_DIR)) {
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const INCIDENTS_FILE = path.join(DATA_DIR, 'incidents.json');
 const REPORTS_FILE = path.join(DATA_DIR, 'reports.json');
+const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 const KEV_CACHE_FILE = path.join(DATA_DIR, 'kev_cache.json');
 const AUTH_CONFIG_FILE = path.join(DATA_DIR, 'auth_config.json');
 
@@ -93,8 +94,7 @@ function initDataStore() {
 }
 initDataStore();
 
-// Sessiyaların yaddaşda saxlanması (Token -> UserInfo, 24 saat TTL)
-const activeSessions = new Map();
+// Sessiyalar Netlify Blobs (və ya yerli data/sessions.json) daxilində saxlanılır (24 saat TTL)
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_GOOGLE_CLIENT_ID = '63330815358-a642th599a4g6v1ks8emjd38fljna455.apps.googleusercontent.com';
 let runtimeGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -202,21 +202,6 @@ function normalizePhone(raw) {
   return '+' + digits;
 }
 
-function createSessionForUser(user) {
-  const token = 'ag_tok_' + crypto.randomBytes(32).toString('hex');
-  activeSessions.set(token, {
-    userId: user.id,
-    username: user.username,
-    email: user.email || null,
-    phone: user.phone || null,
-    role: user.role,
-    authProvider: user.authProvider || 'local',
-    loginAt: new Date().toISOString(),
-    loginTs: Date.now()
-  });
-  return token;
-}
-
 function postHttpsFormOrJson(url, { headers = {}, body = '', timeout = 8000 } = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
@@ -288,9 +273,6 @@ function isPrivateOrReservedTarget(host) {
 // Vaxtı bitmiş sessiyaları və rate-limit qeydlərini təmizlə
 setInterval(() => {
   const now = Date.now();
-  for (const [tok, sess] of activeSessions.entries()) {
-    if (now - (sess.loginTs || 0) > SESSION_TTL_MS) activeSessions.delete(tok);
-  }
   for (const [k, rec] of registerAttempts.entries()) {
     if (now - rec.firstTs > 15 * 60 * 1000) registerAttempts.delete(k);
   }
@@ -311,8 +293,48 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000).unref();
 
-// JSON köməkçiləri
+// ============================================================================
+// DAVAMLI YADDAŞ (Netlify Blobs) + YERLİ FAYL FALLBACK
+// Netlify Functions-ün /tmp yaddaşı soyuma zamanı silinir. Ona görə users,
+// incidents, reports, auth_config və sessiyalar Netlify Blobs-da saxlanılır.
+// Lokal işlədildikdə (və ya Blobs əlçatan deyilsə) data/ qovluğundakı fayllar istifadə olunur.
+// ============================================================================
+const BLOB_STORE_NAME = 'aethelguard-soc-data';
+let blobStore = null;
+let blobStoreChecked = false;
+let blobStoreFailed = false;
+
+function getBlobStore() {
+  if (blobStore) return blobStore;
+  if (blobStoreChecked) return null;
+  blobStoreChecked = true;
+  try {
+    const hasContext = Boolean(globalThis.netlifyBlobsContext || process.env.NETLIFY_BLOBS_CONTEXT);
+    if (!hasContext) return null;
+    const { getStore } = require('@netlify/blobs');
+    blobStore = getStore({ name: BLOB_STORE_NAME });
+    console.log('[storage] Netlify Blobs aktivdir:', BLOB_STORE_NAME);
+    return blobStore;
+  } catch (err) {
+    blobStoreFailed = true;
+    console.error('[storage] Netlify Blobs başlamadı, yerli fayllara keçilir:', err.message);
+    return null;
+  }
+}
+
+// JSON oxuma/yazma: Blobs varsa orada, yoxsa yerli faylda
 async function readJson(file, fallback = []) {
+  const key = path.basename(file);
+  const store = getBlobStore();
+  if (store) {
+    try {
+      const value = await store.get(key, { type: 'json' });
+      if (value !== null && value !== undefined) return value;
+    } catch (err) {
+      console.error('[storage] Blob oxunmadı:', key, err.message);
+      throw err;
+    }
+  }
   try {
     const raw = await fsp.readFile(file, 'utf8');
     return JSON.parse(raw);
@@ -322,7 +344,102 @@ async function readJson(file, fallback = []) {
 }
 
 async function writeJson(file, data) {
+  const key = path.basename(file);
+  const store = getBlobStore();
+  if (store) {
+    try {
+      await store.setJSON(key, data);
+      return;
+    } catch (err) {
+      console.error('[storage] Blob yazılmadı:', key, err.message);
+      throw err;
+    }
+  }
   await fsp.writeFile(file, JSON.stringify(data, null, 2), 'utf8');
+}
+
+// Sessiya tokenləri Blobs-da hash şəklində saxlanılır (açıq token yazılmır)
+function hashSessionToken(token) {
+  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+}
+
+async function readSessions() {
+  try {
+    const raw = await readJson(SESSIONS_FILE, {});
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+    return {};
+  } catch (err) {
+    throw err;
+  }
+}
+
+async function writeSessions(sessions) {
+  await writeJson(SESSIONS_FILE, sessions);
+}
+
+async function createSessionForUser(user) {
+  const token = 'ag_tok_' + crypto.randomBytes(32).toString('hex');
+  const session = {
+    userId: user.id,
+    username: user.username,
+    email: user.email || null,
+    phone: user.phone || null,
+    role: user.role,
+    authProvider: user.authProvider || 'local',
+    loginAt: new Date().toISOString(),
+    loginTs: Date.now()
+  };
+  const sessions = await readSessions();
+  const now = Date.now();
+  for (const [h, s] of Object.entries(sessions)) {
+    if (!s || now - (s.loginTs || 0) > SESSION_TTL_MS) delete sessions[h];
+  }
+  sessions[hashSessionToken(token)] = session;
+  await writeSessions(sessions);
+  return token;
+}
+
+async function getSession(token) {
+  if (!token) return null;
+  const sessions = await readSessions();
+  const h = hashSessionToken(token);
+  const session = sessions[h];
+  if (!session) return null;
+  if (Date.now() - (session.loginTs || 0) > SESSION_TTL_MS) {
+    delete sessions[h];
+    try { await writeSessions(sessions); } catch (_) {}
+    return null;
+  }
+  return session;
+}
+
+async function saveSession(token, session) {
+  if (!token || !session) return;
+  const sessions = await readSessions();
+  const h = hashSessionToken(token);
+  if (!sessions[h]) return;
+  sessions[h] = session;
+  await writeSessions(sessions);
+}
+
+async function deleteSession(token) {
+  if (!token) return;
+  const sessions = await readSessions();
+  const h = hashSessionToken(token);
+  if (sessions[h]) {
+    delete sessions[h];
+    await writeSessions(sessions);
+  }
+}
+
+async function countActiveSessions() {
+  const sessions = await readSessions();
+  const now = Date.now();
+  let count = 0;
+  for (const s of Object.values(sessions)) {
+    if (s && now - (s.loginTs || 0) <= SESSION_TTL_MS) count += 1;
+  }
+  return count;
 }
 
 // Şifrə heşləmə köməkçisi (PBKDF2-SHA512, 210k iterasiya)
@@ -561,7 +678,19 @@ const MIME_TYPES = {
 // ============================================================================
 // ƏSAS HTTP ROUTER
 // ============================================================================
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch(err => {
+    console.error('[server] Sorğu emalı xətası:', err && err.message ? err.message : err);
+    if (!res.headersSent) {
+      try { sendJson(res, 500, { ok: false, error: 'Daxili server xətası.' }); }
+      catch (_) { try { res.writeHead(500); res.end('500 Internal Server Error'); } catch (__) {} }
+    } else {
+      try { res.end(); } catch (_) {}
+    }
+  });
+});
+
+async function handleRequest(req, res) {
   const corsOrigin = getCorsOrigin(req);
   if (corsOrigin) {
     res.setHeader('Access-Control-Allow-Origin', corsOrigin);
@@ -588,9 +717,8 @@ const server = http.createServer(async (req, res) => {
 
   // Aktiv sessiya (Bearer token) və ümumi API rate limiti
   const bearerToken = String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim();
-  const sessionRaw = bearerToken ? activeSessions.get(bearerToken) : null;
-  const validSession = sessionRaw && Date.now() - (sessionRaw.loginTs || 0) <= SESSION_TTL_MS ? sessionRaw : null;
-  if (sessionRaw && !validSession) activeSessions.delete(bearerToken);
+  const sessionRaw = bearerToken ? await getSession(bearerToken) : null;
+  const validSession = sessionRaw || null;
 
   if (pathname.startsWith('/api/') && pathname !== '/api/threats/stream') {
     if (isRateLimited(apiAttempts, clientIp, 180, 60 * 1000)) {
@@ -633,7 +761,7 @@ const server = http.createServer(async (req, res) => {
         activeIncidents: incidents.filter(i => i.status !== 'HƏLL_EDİLDİ').length,
         totalIncidents: incidents.length,
         registeredUsers: users.length,
-        activeSessions: activeSessions.size
+        activeSessions: await countActiveSessions()
       },
       time: new Date().toISOString()
     });
@@ -897,7 +1025,7 @@ const server = http.createServer(async (req, res) => {
       const isLoopback = rawRemote === '127.0.0.1' || rawRemote === '::1' || rawRemote === '::ffff:127.0.0.1';
       const authHeader = req.headers['authorization'] || '';
       const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      const session = activeSessions.get(token);
+      const session = await getSession(token);
       const isAdmin = Boolean(session && session.role === 'SOC Commander');
 
       if (!isLoopback && !isAdmin) {
@@ -996,7 +1124,7 @@ const server = http.createServer(async (req, res) => {
       users.push(newUser);
       await writeJson(USERS_FILE, users);
 
-      const token = createSessionForUser(newUser);
+      const token = await createSessionForUser(newUser);
 
       return sendJson(res, 201, {
         ok: true,
@@ -1060,7 +1188,7 @@ const server = http.createServer(async (req, res) => {
         await writeJson(USERS_FILE, users);
       }
 
-      const token = createSessionForUser(user);
+      const token = await createSessionForUser(user);
 
       return sendJson(res, 200, {
         ok: true,
@@ -1136,7 +1264,7 @@ const server = http.createServer(async (req, res) => {
         if (changed) await writeJson(USERS_FILE, users);
       }
 
-      const token = createSessionForUser(user);
+      const token = await createSessionForUser(user);
       return sendJson(res, 200, {
         ok: true,
         token,
@@ -1295,7 +1423,7 @@ const server = http.createServer(async (req, res) => {
         await writeJson(USERS_FILE, users);
       }
 
-      const token = createSessionForUser(user);
+      const token = await createSessionForUser(user);
       return sendJson(res, 200, {
         ok: true,
         token,
@@ -1309,9 +1437,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/auth/me' && req.method === 'GET') {
     const authHeader = req.headers['authorization'] || '';
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    const session = activeSessions.get(token);
+    const session = await getSession(token);
 
-    if (session && Date.now() - (session.loginTs || 0) <= SESSION_TTL_MS) {
+    if (session) {
       // Admin yoxdursa, aktiv sessiya sahibini avtomatik SOC Commander et
       if (session.role !== 'SOC Commander') {
         try {
@@ -1322,20 +1450,20 @@ const server = http.createServer(async (req, res) => {
               users[idx].role = 'SOC Commander';
               session.role = 'SOC Commander';
               await writeJson(USERS_FILE, users);
+              await saveSession(token, session);
             }
           }
         } catch (_) {}
       }
       return sendJson(res, 200, { ok: true, user: session });
     }
-    if (session) activeSessions.delete(token);
     return sendJson(res, 401, { ok: false, error: 'Aktiv sessiya tapılmadı.' });
   }
 
   if (pathname === '/api/auth/logout' && req.method === 'POST') {
     const authHeader = req.headers['authorization'] || '';
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    activeSessions.delete(token);
+    await deleteSession(token);
     return sendJson(res, 200, { ok: true, message: 'Sessiya uğurla bağlandı.' });
   }
 
@@ -1575,19 +1703,17 @@ const server = http.createServer(async (req, res) => {
     const liveSources = ['Local Prefix + ITU-T E.164'];
     let internalContact = null;
     try {
-      if (fs.existsSync(CONTACTS_FILE)) {
-        const contacts = JSON.parse(fs.readFileSync(CONTACTS_FILE, 'utf8'));
-        if (Array.isArray(contacts)) {
-          const hit = contacts.find(c => String(c.e164 || '').replace(/[\s().-]/g, '') === cleaned);
-          if (hit) {
-            internalContact = {
-              name: hit.name || '',
-              role: hit.role || '',
-              department: hit.department || '',
-              notes: hit.notes || ''
-            };
-            liveSources.push('Internal Contacts (data/contacts.json)');
-          }
+      const contacts = await readJson(CONTACTS_FILE, []);
+      if (Array.isArray(contacts)) {
+        const hit = contacts.find(c => String(c.e164 || '').replace(/[\s().-]/g, '') === cleaned);
+        if (hit) {
+          internalContact = {
+            name: hit.name || '',
+            role: hit.role || '',
+            department: hit.department || '',
+            notes: hit.notes || ''
+          };
+          liveSources.push('Internal Contacts (data/contacts.json)');
         }
       }
     } catch (_) {}
@@ -1905,7 +2031,7 @@ const server = http.createServer(async (req, res) => {
     const stream = fs.createReadStream(filePath);
     stream.pipe(res);
   });
-});
+}
 
 let currentPort = Number(process.env.PORT) || 3000;
 

@@ -8,6 +8,7 @@
     "dev": "node --watch server.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "serverless-http": "^3.2.0"
   },
   "keywords": [

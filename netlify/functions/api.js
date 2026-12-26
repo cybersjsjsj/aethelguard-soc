@@ -26,7 +26,21 @@ const serverless = require('serverless-http');
 const { server } = require('../../server.js');
 const proxy = serverless(server, { binary: false });
 
+let connectLambda = null;
+try {
+  ({ connectLambda } = require('@netlify/blobs'));
+} catch (_) {}
+
 exports.handler = async (event, context) => {
+  // Lambda compatibility rejimində Netlify Blobs kontekstini qoş
+  if (connectLambda) {
+    try {
+      connectLambda(event);
+    } catch (err) {
+      console.error('[api] Netlify Blobs konteksti qoşulmadı:', err && err.message ? err.message : err);
+    }
+  }
+
   let p = event.path || '/';
   p = p.replace(/^\/\.netlify\/functions\/api/, '');
   if (!p.startsWith('/')) p = '/' + p;
