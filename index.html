@@ -9,7 +9,26 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://unpkg.com https://accounts.google.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://*.gstatic.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://unpkg.com https://*.googleusercontent.com https://*.gstatic.com; frame-src https://accounts.google.com; connect-src 'self' https://cloudflare-dns.com https://www.cloudflare.com https://api.pwnedpasswords.com https://raw.githubusercontent.com https://unpkg.com https://accounts.google.com https://*.googleapis.com https://*.gstatic.com https://oauth2.googleapis.com https://rdap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title id="pageTitle">AETHELGUARD // Qlobal Kiber Müdafiə &amp; Təhlükəsizlik Zəkası Platforması</title>
-  <meta name="description" id="pageMetaDesc" content="AethelGuard — CISA KEV təhdid kəşfiyyatı, 3D qlobal kiber qlobus, 12 elit SOC/OSINT aləti və Sıfır Etibar arxitekturası ilə dövlət və transmilli müəssisələr üçün kiber müdafiə platforması.">
+  <meta name="description" id="pageMetaDesc" content="AethelGuard — Rəsul Rəhimov tərəfindən qurulmuş, CISA KEV təhdid kəşfiyyatı, 3D qlobal kiber qlobus və 12 elit SOC/OSINT aləti olan kiber müdafiə platforması.">
+  <meta name="author" content="Rəsul Rəhimov (Rasul Rahimov)">
+  <meta property="og:title" content="AETHELGUARD // Rəsul Rəhimov">
+  <meta property="og:description" content="Rəsul Rəhimov tərəfindən yaradılmış AethelGuard kibertəhlükəsizlik platforması: CISA KEV, 3D təhdid qlobusu, 12 SOC/OSINT aləti.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aethelguards.netlify.app/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Rəsul Rəhimov",
+    "alternateName": "Rasul Rahimov",
+    "jobTitle": "Cybersecurity Student & Founder of AethelGuard",
+    "url": "https://aethelguardcs.com",
+    "sameAs": ["https://www.linkedin.com/in/resul-rehimov-84263442a"],
+    "address": { "@type": "PostalAddress", "addressLocality": "Baku", "addressCountry": "AZ" },
+    "alumniOf": "CyberIQ Academy",
+    "knowsAbout": ["Cybersecurity", "SOC", "SIEM", "MITRE ATT&CK", "Active Directory", "Linux", "Cloudflare DNS"]
+  }
+  </script>
 
   <!-- Google Fonts: Cormorant Garamond, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -260,16 +279,17 @@
     .nav-links {
       display: flex;
       list-style: none;
-      gap: 28px;
+      gap: clamp(11px, 1.45vw, 22px);
     }
 
     .nav-links a {
       color: var(--text-secondary);
       text-decoration: none;
       font-family: var(--font-sans);
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       font-weight: 500;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
       transition: var(--transition-smooth);
       position: relative;
       padding: 6px 0;
@@ -1003,38 +1023,11 @@
     }
 
 
-    /* AethelGuard Premium + 3D presentation refinement */
-    .ag-premium-panel {
-      display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center;
-      margin:0 0 26px; padding:26px 30px; position:relative; overflow:hidden;
-      border:1px solid rgba(210,178,107,.34); border-radius:14px;
-      background:radial-gradient(ellipse at 85% 15%, rgba(85,164,190,.13), transparent 38%),
-                 linear-gradient(125deg, rgba(23,34,49,.98), rgba(10,17,28,.97));
-      box-shadow:0 18px 48px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
-    }
-    .ag-premium-kicker { color:var(--accent-gold-light); font:600 .65rem var(--font-mono); letter-spacing:2px; }
-    .ag-premium-copy h3 { margin:7px 0 5px; color:#f5ead0; font:700 1.35rem var(--font-heading); }
-    .ag-premium-copy p { margin:0; max-width:650px; color:var(--text-secondary); font-size:.88rem; }
-    .ag-premium-price { display:flex; align-items:baseline; gap:7px; margin-top:13px; }
-    .ag-premium-price strong { color:#f5dfad; font:700 2.1rem var(--font-heading); }
-    .ag-premium-price span { color:var(--text-secondary); font-size:.9rem; }
-    .ag-premium-price small { display:block; flex-basis:100%; margin-left:0; color:var(--text-muted); font-size:.68rem; }
-    .ag-premium-actions { display:flex; min-width:210px; flex-direction:column; gap:9px; }
-    .ag-premium-actions #agPremiumStatus { color:var(--text-muted); font: .68rem var(--font-mono); text-align:center; }
+    /* Credits */
     .ag-credits { margin-top:8px; color:var(--text-muted); font-size:.7rem; letter-spacing:.03em; }
     .ag-credits strong { color:var(--accent-gold-light); font-weight:600; }
     .ag-credits span { margin:0 8px; opacity:.55; }
-    .ag-premium-lock {
-      position:absolute; inset:0; z-index:8; display:grid; place-items:center; padding:24px;
-      text-align:center; background:rgba(5,10,17,.88); backdrop-filter:blur(9px);
-      border:1px solid rgba(210,178,107,.22); border-radius:inherit;
-    }
-    .ag-premium-lock[hidden] { display:none !important; }
-    .ag-premium-lock-inner { max-width:390px; padding:22px; border:1px solid rgba(210,178,107,.28); border-radius:12px; background:rgba(14,23,36,.96); box-shadow:0 16px 55px rgba(0,0,0,.4); }
-    .ag-premium-lock .lock-icon { font-size:1.8rem; margin-bottom:8px; }
-    .ag-premium-lock h4 { margin:0 0 7px; color:#f4e4c2; font:700 1.1rem var(--font-heading); }
-    .ag-premium-lock p { margin:0 0 15px; color:var(--text-secondary); font-size:.82rem; line-height:1.55; }
-    .tools-grid .tool-card[data-premium="true"] { overflow:hidden; }
+    .ag-credits a { margin:0; }
     .map-canvas-container { isolation:isolate; perspective:1100px; }
     #globeViz, #threatCanvas { filter:drop-shadow(0 0 22px rgba(70,170,210,.12)); }
     #globeViz canvas, #builtin3dGlobeCanvas { border-radius:12px; }
@@ -1042,13 +1035,6 @@
       background:radial-gradient(ellipse at center, transparent 48%, rgba(3,8,15,.24) 100%);
       box-shadow:inset 0 0 55px rgba(60,160,190,.08); }
     .map-canvas-container:hover #globeViz { filter:drop-shadow(0 0 30px rgba(83,190,220,.2)); }
-    @media (max-width:760px) {
-      .ag-premium-panel { grid-template-columns:1fr; padding:21px; }
-      .ag-premium-actions { min-width:0; }
-      .ag-premium-price { flex-wrap:wrap; }
-      .ag-premium-price small { flex-basis:100%; }
-    }
-
     /* Clean Master-Detail Cyber Lab Workspace (Replaces 12-card wall) */
     .lab-workspace {
       display: grid;
@@ -1988,6 +1974,122 @@
     #googleSetupPanel .input-with-btn { align-items: stretch; }
     #googleSetupPanel .input-with-btn .lux-input { min-width: 0; flex: 1 1 auto; }
     #saveGoogleClientIdBtn { white-space: nowrap; flex: 0 0 auto; }
+
+    /* Founder / Owner Profile */
+    .hero-founder-line {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin: 18px 0 0; font-family: var(--font-mono); font-size: 0.74rem;
+      letter-spacing: 0.4px; color: var(--text-secondary);
+    }
+    .hero-founder-line a { color: var(--accent-gold-light); text-decoration: none; border-bottom: 1px solid rgba(210,178,107,.35); }
+    .hero-founder-line a:hover { color: #FFF4D2; border-color: var(--accent-gold); }
+    .hero-founder-line .dot { opacity: .45; }
+    .founder-card {
+      padding: 34px 36px; border: 1px solid rgba(210,178,107,.26); border-radius: 16px;
+      background: radial-gradient(ellipse at 88% 0%, rgba(85,164,190,.12), transparent 40%),
+                  linear-gradient(130deg, rgba(20,30,45,.96), rgba(8,13,22,.98));
+      box-shadow: var(--shadow-luxury); position: relative; overflow: hidden;
+    }
+    .founder-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gold-gradient); opacity: .85;
+    }
+    .founder-owner { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .founder-monogram {
+      width: 96px; height: 96px; flex: 0 0 96px; border-radius: 22px;
+      display: grid; place-items: center;
+      font-family: var(--font-serif); font-size: 2.35rem; font-weight: 600; color: #0B1019;
+      background: linear-gradient(135deg, #FFF4D2 0%, #D2B26B 48%, #8A6B2E 100%);
+      border: 1px solid rgba(255,244,210,.6);
+      box-shadow: 0 14px 38px rgba(210,178,107,.24), inset 0 1px 0 rgba(255,255,255,.55);
+      letter-spacing: 1px;
+    }
+    .founder-identity { min-width: 0; flex: 1 1 320px; }
+    .founder-name { font-family: var(--font-serif); font-size: 2.05rem; font-weight: 600; color: #FCF9F2; line-height: 1.15; }
+    .founder-name span { font-family: var(--font-mono); font-size: .75rem; font-weight: 400; color: var(--text-muted); letter-spacing: .6px; margin-left: 8px; white-space: nowrap; }
+    .founder-role { margin-top: 7px; color: var(--accent-gold-light); font-family: var(--font-mono); font-size: .7rem; letter-spacing: 1.6px; text-transform: uppercase; }
+    .founder-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .founder-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,.035);
+      font-family: var(--font-mono); font-size: .67rem; color: var(--text-secondary); letter-spacing: .3px;
+    }
+    .founder-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .founder-links a { text-decoration: none; }
+    .founder-bio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+    .founder-bio-card {
+      padding: 22px 22px 20px; border: 1px solid var(--border-hairline); border-radius: 12px;
+      background: rgba(8,13,22,.56); border-top: 1px solid rgba(210,178,107,.38);
+    }
+    .founder-bio-card h3 { font-family: var(--font-serif); font-size: 1.22rem; font-weight: 600; color: #FCF9F2; margin-bottom: 10px; }
+    .founder-bio-card p { color: var(--text-secondary); font-size: .86rem; line-height: 1.72; font-weight: 300; }
+    .founder-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .founder-tags span {
+      font-family: var(--font-mono); font-size: .67rem; color: var(--accent-gold-light);
+      border: 1px solid var(--border-subtle); background: rgba(210,178,107,.05);
+      padding: 6px 11px; border-radius: 999px; letter-spacing: .3px;
+    }
+    .ag-credits a { color: var(--accent-gold-light); text-decoration: none; border-bottom: 1px solid rgba(210,178,107,.35); }
+    .ag-credits a:hover { color: #FFF4D2; border-color: var(--accent-gold); }
+
+    /* Guest tool quota panel */
+    .ag-quota-panel {
+      display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px; align-items: center;
+      margin: 0 0 26px; padding: 24px 30px; position: relative; overflow: hidden;
+      border: 1px solid rgba(210,178,107,.34); border-radius: 14px;
+      background: radial-gradient(ellipse at 85% 15%, rgba(85,164,190,.13), transparent 38%),
+                  linear-gradient(125deg, rgba(23,34,49,.98), rgba(10,17,28,.97));
+      box-shadow: 0 18px 48px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
+    }
+    .ag-quota-kicker { color: var(--accent-gold-light); font: 600 .65rem var(--font-mono); letter-spacing: 2px; }
+    .ag-quota-copy h3 { margin: 7px 0 5px; color: #f5ead0; font: 700 1.35rem var(--font-serif); }
+    .ag-quota-copy p { margin: 0; max-width: 680px; color: var(--text-secondary); font-size: .88rem; line-height: 1.62; }
+    .ag-quota-meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 14px; max-width: 560px; }
+    .ag-quota-meter span { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-gold), #F6E9C3); transition: width .3s ease; }
+    .ag-quota-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-family: var(--font-mono); font-size: .72rem; color: var(--text-muted); }
+    .ag-quota-status strong { color: var(--accent-gold-light); font-size: .8rem; }
+    .ag-quota-actions { display: flex; min-width: 230px; flex-direction: column; gap: 9px; }
+    .ag-quota-actions a { text-decoration: none; }
+    .ag-quota-panel.is-exhausted { border-color: rgba(232,118,129,.55); }
+    .ag-quota-panel.is-exhausted #quotaStatusText { color: #F29AA2; }
+    .ag-quota-panel.is-unlimited { border-color: rgba(138,198,174,.45); }
+    .ag-quota-panel.is-unlimited .ag-quota-meter span { width: 100% !important; background: linear-gradient(90deg,#4DA882,#8FE6C6); }
+    @media (max-width: 980px) {
+      .founder-bio-grid { grid-template-columns: 1fr; }
+      .founder-card { padding: 26px 22px; }
+      .founder-name { font-size: 1.75rem; }
+    }
+    @media (max-width: 760px) {
+      .ag-quota-panel { grid-template-columns: 1fr; padding: 21px; }
+      .ag-quota-actions { min-width: 0; }
+    }
+    .nav-mobile-lang { display: none; }
+    @media (max-width: 1080px) {
+      .nav-links {
+        display: none; position: absolute; top: 100%; left: 16px; right: 16px;
+        background: #0A0D14; border: 1px solid var(--border-subtle); border-radius: 8px;
+        flex-direction: column; padding: 20px; gap: 14px; box-shadow: 0 20px 56px rgba(0, 0, 0, 0.95);
+      }
+      .nav-links.mobile-open { display: flex; }
+      .nav-right-actions > .lang-switcher { display: none; }
+      .nav-mobile-lang { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 600px) {
+      .nav-container { padding: 11px 14px; gap: 8px; }
+      .brand-logo { gap: 9px; min-width: 0; }
+      .logo-emblem.lux-3d-logo { width: 40px; height: 40px; }
+      .brand-text h1 { font-size: 1.06rem; letter-spacing: 1.6px; white-space: nowrap; }
+      .brand-text span { display: none; }
+      .nav-right-actions { gap: 6px; }
+      .nav-right-actions .audio-toggle-btn { padding: 6px 9px; font-size: .64rem; }
+      .nav-right-actions .mobile-menu-btn { padding: 6px 10px; }
+      .nav-right-actions #openHotlineBtn { display: none; }
+    }
+    @media (max-width: 350px) {
+      .brand-text h1 { font-size: .92rem; letter-spacing: 1px; }
+      .logo-emblem.lux-3d-logo { width: 34px; height: 34px; }
+    }
   </style>
 </head>
 <body>
@@ -2126,6 +2228,15 @@
       </a>
 
       <ul class="nav-links" id="navLinks">
+        <li class="nav-mobile-lang" aria-label="Language selector">
+          <div class="lang-switcher">
+            <button type="button" class="lang-btn active" data-lang="az">AZ</button>
+            <button type="button" class="lang-btn" data-lang="tr">TR</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          </div>
+        </li>
+        <li><a href="#founder" data-i18n="nav_founder">Təsisçi</a></li>
         <li><a href="#threat-map" data-i18n="nav_map">Təhdid Xəritəsi</a></li>
         <li><a href="#cyber-lab" data-i18n="nav_lab">Alətlər (12)</a></li>
         <li><a href="#mitre-matrix" data-i18n="nav_mitre">MITRE</a></li>
@@ -2175,6 +2286,13 @@
           </a>
         </div>
 
+        <p class="hero-founder-line">
+          <span data-i18n="hero_founder_label">Təsisçi &amp; müəllif:</span>
+          <a href="#founder"><strong>Rəsul Rəhimov</strong></a>
+          <span class="dot">·</span>
+          <a href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        </p>
+
         <div class="hero-metrics-grid">
           <div class="metric-card">
             <div class="metric-value gold" id="mKevTotal">…</div>
@@ -2209,6 +2327,58 @@
         <span id="audioStatusText" data-i18n="audio_off">SƏS: SÖNÜLÜ</span>
       </button>
     </div>
+
+    <!-- FOUNDER / PROJECT OWNER PROFILE -->
+    <section class="section-container reveal" id="founder" aria-labelledby="founderTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">
+          <span class="hud-pip"></span> <span data-i18n="founder_eyebrow">LAYİHƏNİN TƏSİSÇİSİ VƏ MÜƏLLİFİ</span>
+        </div>
+        <h2 class="section-title" id="founderTitle" data-i18n="founder_title">Rəsul Rəhimov</h2>
+        <p class="section-desc" data-i18n="founder_lead">
+          Rəsul Rəhimov (LinkedIn-də Rasul Rahimov kimi qeyd olunub) Bakıda yaşayan kibertəhlükəsizlik tələbəsi və AethelGuard layihəsinin təsisçisidir.
+        </p>
+      </div>
+
+      <div class="founder-card">
+        <div class="founder-owner">
+          <div class="founder-monogram" aria-hidden="true">RR</div>
+          <div class="founder-identity">
+            <div class="founder-name">Rəsul Rəhimov <span>· Rasul Rahimov</span></div>
+            <div class="founder-role" data-i18n="founder_role">Təsisçi &amp; Yaradıcı · AethelGuard</div>
+            <div class="founder-meta">
+              <span class="founder-chip">📍 <span data-i18n="founder_location">Bakı, Azərbaycan</span></span>
+              <span class="founder-chip">🎓 CyberIQ Academy</span>
+              <span class="founder-chip">🛡️ TryHackMe · SOC Level 1</span>
+              <span class="founder-chip">🌐 aethelguardcs.com</span>
+            </div>
+            <div class="founder-links">
+              <a class="lux-btn lux-btn-sm" href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer" data-i18n="founder_linkedin">LinkedIn profili ↗</a>
+              <a class="lux-btn lux-btn-outline lux-btn-sm" href="https://aethelguardcs.com" target="_blank" rel="noopener noreferrer">aethelguardcs.com ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="founder-bio-grid">
+          <article class="founder-bio-card">
+            <h3 data-i18n="founder_edu_title">Təhsil &amp; Karyera</h3>
+            <p data-i18n="founder_edu_text">CyberIQ (CyberIQ Academy) kursunda kibertəhlükəsizlik üzrə təhsil alır. Şəbəkə əsasları, Linux, Windows, Active Directory, Kerberos, SIEM/SOAR, EDR/XDR, IDS/IPS, MITRE ATT&amp;CK və Red Teaming mövzularını öyrənir. Hədəfi Junior Cyber Security Specialist və ya Cybersecurity Intern (məsələn, ProArch üçün hazırladığı CV-dəki kimi) kimi fəaliyyətə başlamaqdır.</p>
+          </article>
+          <article class="founder-bio-card">
+            <h3 data-i18n="founder_practice_title">Praktika &amp; Alətlər</h3>
+            <p data-i18n="founder_practice_text">TryHackMe (xüsusilə SOC Level 1), OverTheWire Bandit və Hack The Box üzərində praktiki laboratoriyalar edir. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra və Nginx kimi alətlərlə işləyir.</p>
+          </article>
+          <article class="founder-bio-card">
+            <h3 data-i18n="founder_projects_title">Aktiv Layihələr</h3>
+            <p data-i18n="founder_projects_text">Özünün AethelGuard (aethelguardcs.com) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.</p>
+          </article>
+        </div>
+
+        <div class="founder-tags" aria-label="Tools &amp; focus areas">
+          <span>TryHackMe</span><span>OverTheWire Bandit</span><span>Hack The Box</span><span>Wazuh</span><span>Splunk</span><span>Nmap</span><span>Wireshark</span><span>Burp Suite</span><span>ffuf</span><span>Hydra</span><span>Nginx</span><span>Active Directory</span><span>Kerberos</span><span>SIEM / SOAR</span><span>EDR / XDR</span><span>MITRE ATT&amp;CK</span><span>Cloudflare DNS</span>
+        </div>
+      </div>
+    </section>
 
     <div class="section-divider"></div>
 
@@ -2292,17 +2462,20 @@
         </p>
       </div>
 
-      <section class="ag-premium-panel" aria-labelledby="agPremiumTitle">
-        <div class="ag-premium-copy">
-          <span class="ag-premium-kicker">AETHELGUARD // PREMIUM ACCESS</span>
-          <h3 id="agPremiumTitle">Premium SOC alətləri</h3>
-          <p>5 seçilmiş peşəkar alət, aylıq abunəlik və server tərəfindən yoxlanılan giriş.</p>
-          <div class="ag-premium-price"><strong>$5</strong><span>/ ay</span><small>Avtomatik yenilənmə yalnız ödəniş provayderi və aktiv razılıq olduqda.</small></div>
+      <section class="ag-quota-panel" id="agQuotaPanel" aria-labelledby="agQuotaTitle">
+        <div class="ag-quota-copy">
+          <span class="ag-quota-kicker">AETHELGUARD // ACCESS CONTROL</span>
+          <h3 id="agQuotaTitle" data-i18n="quota_title">Alətlərə giriş limiti</h3>
+          <p id="quotaDesc" data-i18n="quota_guest_desc">Qonaq rejimində 12 alətdən cəmi 10 dəfə istifadə edə bilərsiniz. Hesabınıza daxil olduqdan sonra bütün alətlər limitsiz açılır.</p>
+          <div class="ag-quota-meter" aria-hidden="true"><span id="quotaMeterFill"></span></div>
+          <div class="ag-quota-status">
+            <strong id="quotaStatusText">0 / 10</strong>
+            <span id="quotaStatusNote" data-i18n="quota_guest_note">Qonaq rejimi · hesab yoxdur</span>
+          </div>
         </div>
-        <div class="ag-premium-actions">
-          <button type="button" class="lux-btn" id="agPremiumSubscribeBtn">PREMIUM-A ABUNƏ OL</button>
-          <button type="button" class="lux-btn lux-btn-outline" id="agPremiumManageBtn">ABUNƏLİYİ İDARƏ ET</button>
-          <span id="agPremiumStatus" role="status" aria-live="polite">Status yoxlanılır…</span>
+        <div class="ag-quota-actions">
+          <button type="button" class="lux-btn" id="quotaLoginBtn"><span data-i18n="quota_login_btn">DAXİL OL — LİMİTSİZ İSTİFADƏ</span></button>
+          <a href="#founder" class="lux-btn lux-btn-outline lux-btn-sm" data-i18n="quota_founder_link">Layihə sahibi: Rəsul Rəhimov</a>
         </div>
       </section>
 
@@ -2834,6 +3007,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         <div class="terminal-body" id="termBody">
           <div class="term-line gold">════════════════════════════════════════════════════════════════</div>
           <div class="term-line gold"> AETHELGUARD SOVEREIGN CYBER DEFENSE OS v6.0 [LUXURY EDITION]</div>
+          <div class="term-line green"> Founder &amp; Creator: Rəsul Rəhimov · https://aethelguardcs.com</div>
           <div class="term-line gold"> Kiber Müdafiə Mərkəzi Konsoluna xoş gəlmisiniz.</div>
           <div class="term-line gold">════════════════════════════════════════════════════════════════</div>
           <div class="term-line dim" data-i18n="term_welcome_tip">Məsləhət: Əvvəlki əmrlər üçün ↑/↓ oxlarından, tamamlama üçün Tab düyməsindən istifadə edin.</div>
@@ -2937,9 +3111,15 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         <div>
           <div class="footer-brand">AETHELGUARD SOVEREIGN DEFENSE</div>
           <div class="footer-copyright" data-i18n="footer_copy">
-            © 2026 AethelGuard. Bütün hüquqlar qorunur.
+            © 2026 AethelGuard · Rəsul Rəhimov tərəfindən yaradılıb. Bütün hüquqlar qorunur.
           </div>
-          <div class="ag-credits">Creator: <strong>Rasul Rahimov</strong><span>·</span> Contributor: <strong>Ulvi Ahadov</strong></div>
+          <div class="ag-credits">
+            <span data-i18n="footer_founder">Təsisçi &amp; Yaradıcı: Rəsul Rəhimov (Rasul Rahimov)</span>
+            <span>·</span>
+            <a href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer" data-i18n="footer_linkedin">LinkedIn ↗</a>
+            <span>·</span>
+            <span data-i18n="footer_contributor">Töhfə verən: Ulvi Ahadov</span>
+          </div>
           <div class="footer-privacy-note">Məxfilik: hesab və sessiya məlumatlarınız yalnız bu xidmətdə saxlanılır, üçüncü tərəflərlə paylaşılmır. Bəzi alətlər (DNS, HIBP, KEV və s.) sorğuları birbaşa açıq mənbəli API-lərə göndərilir.</div>
         </div>
         <div class="footer-status-pill">
@@ -3147,8 +3327,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     const I18N = {
       az: {
         page_title: "AETHELGUARD // Qlobal Kiber Müdafiə & Təhlükəsizlik Zəkası Platforması",
-        page_meta: "AethelGuard — CISA KEV təhdid kəşfiyyatı, 3D qlobal kiber qlobus, 12 elit SOC/OSINT aləti və Sıfır Etibar arxitekturası ilə dövlət və transmilli müəssisələr üçün kiber müdafiə platforması.",
+        page_meta: "AethelGuard — Rəsul Rəhimov tərəfindən qurulmuş, CISA KEV təhdid kəşfiyyatı, 3D qlobal kiber qlobus və 12 elit SOC/OSINT aləti olan kiber müdafiə platforması.",
         brand_subtitle: "SOVEREIGN CYBER DEFENSE // SOC v6.0",
+        nav_founder: "Təsisçi",
         nav_map: "Təhdid Xəritəsi",
         nav_lab: "Kiber Alətlər (12)",
         nav_mitre: "MITRE ATT&CK",
@@ -3317,7 +3498,36 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         comp_eyebrow: "STANDARTLARA TAM UYĞUNLUQ",
         comp_title: "Qlobal Təhlükəsizlik Standartları & Sertifikasiya",
         comp_desc: "Hər bir əməliyyatımız və arxitekturamız beynəlxalq sənaye təhlükəsizliyi standartlarına və tənzimləyici normativlərə uyğundur.",
-        footer_copy: "© 2026 AethelGuard Cyber Solutions AG. Bütün hüquqlar qorunur.",
+        hero_founder_label: "Təsisçi & müəllif:",
+        founder_eyebrow: "LAYİHƏNİN TƏSİSÇİSİ VƏ MÜƏLLİFİ",
+        founder_title: "Rəsul Rəhimov",
+        founder_lead: "Rəsul Rəhimov (LinkedIn-də Rasul Rahimov kimi qeyd olunub) Bakıda yaşayan kibertəhlükəsizlik tələbəsi və AethelGuard layihəsinin təsisçisidir.",
+        founder_role: "Təsisçi & Yaradıcı · AethelGuard",
+        founder_location: "Bakı, Azərbaycan",
+        founder_linkedin: "LinkedIn profili ↗",
+        founder_edu_title: "Təhsil & Karyera",
+        founder_edu_text: "CyberIQ (CyberIQ Academy) kursunda kibertəhlükəsizlik üzrə təhsil alır. Şəbəkə əsasları, Linux, Windows, Active Directory, Kerberos, SIEM/SOAR, EDR/XDR, IDS/IPS, MITRE ATT&CK və Red Teaming mövzularını öyrənir. Hədəfi Junior Cyber Security Specialist və ya Cybersecurity Intern (məsələn, ProArch üçün hazırladığı CV-dəki kimi) kimi fəaliyyətə başlamaqdır.",
+        founder_practice_title: "Praktika & Alətlər",
+        founder_practice_text: "TryHackMe (xüsusilə SOC Level 1), OverTheWire Bandit və Hack The Box üzərində praktiki laboratoriyalar edir. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra və Nginx kimi alətlərlə işləyir.",
+        founder_projects_title: "Aktiv Layihələr",
+        founder_projects_text: "Özünün AethelGuard (aethelguardcs.com) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.",
+        quota_title: "Alətlərə giriş limiti",
+        quota_guest_desc: "Qonaq rejimində 12 alətdən cəmi 10 dəfə istifadə edə bilərsiniz. Hesabınıza daxil olduqdan sonra bütün alətlər limitsiz açılır.",
+        quota_logged_desc: "Hesabınıza daxil olmusunuz — bütün 12 alət limitsiz və pulsuz istifadənizdədir.",
+        quota_login_btn: "DAXİL OL — LİMİTSİZ İSTİFADƏ",
+        quota_founder_link: "Layihə sahibi: Rəsul Rəhimov",
+        quota_guest_note: "Qonaq rejimi · hesab yoxdur",
+        quota_logged_note: "Giriş təsdiqləndi · limitsiz giriş",
+        quota_used_fmt: "İSTİFADƏ: {used}/{limit}",
+        quota_left_fmt: "QALAN: {left}",
+        quota_unlimited_fmt: "LİMİTSİZ İSTİFADƏ",
+        quota_exhausted_toast: "Qonaq limiti bitdi (10/10). Limitsiz istifadə üçün hesabınıza daxil olun.",
+        quota_auth_msg: "Qonaq limiti bitdi (10/10). Daxil olduqdan sonra bütün alətlər limitsiz açılır.",
+        quota_blocked_output: "[!] Qonaq limiti bitdi (10/10). Davam etmək üçün hesabınıza daxil olun.",
+        footer_founder: "Təsisçi & Yaradıcı: Rəsul Rəhimov (Rasul Rahimov)",
+        footer_contributor: "Töhfə verən: Ulvi Ahadov",
+        footer_linkedin: "LinkedIn ↗",
+        footer_copy: "© 2026 AethelGuard · Rəsul Rəhimov tərəfindən yaradılıb. Bütün hüquqlar qorunur.",
         footer_status: "BÜTÜN SOC MODULLARI AKTİVDİR · 12 ALƏT · 3D QLOBUS · MITRE MATRIX",
         modal_hotline_tag: "TƏCİLİ PROTOKOL // RED ALERT",
         modal_hotline_title: "Fövqəladə Kiber Hadisə Bildirişi",
@@ -3358,8 +3568,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       },
       tr: {
         page_title: "AETHELGUARD // Küresel Siber Savunma & Güvenlik İstihbarat Platformu",
-        page_meta: "AethelGuard — CISA KEV tehdit istihbaratı, 3D küresel siber küre, 12 seçkin SOC/OSINT aracı ve Sıfır Güven mimarisi ile kurumlar için siber savunma platformu.",
+        page_meta: "AethelGuard — Rəsul Rəhimov tarafından kurulmuş; CISA KEV tehdit istihbaratı, 3D küresel siber küre ve 12 seçkin SOC/OSINT aracı sunan siber savunma platformu.",
         brand_subtitle: "EGEMEN SİBER SAVUNMA // SOC v6.0",
+        nav_founder: "Kurucu",
         nav_map: "Tehdit Haritası",
         nav_lab: "Siber Araçlar (12)",
         nav_mitre: "MITRE ATT&CK",
@@ -3528,7 +3739,36 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         comp_eyebrow: "STANDARTLARA TAM UYUM",
         comp_title: "Küresel Güvenlik Standartları & Uyumluluk",
         comp_desc: "Tüm operasyonlarımız uluslararası endüstri standartlarına ve yasal düzenlemelere tam uyumlu olarak yürütülür.",
-        footer_copy: "© 2026 AethelGuard Cyber Solutions AG. Tüm hakları saklıdır.",
+        hero_founder_label: "Kurucu & yazar:",
+        founder_eyebrow: "PROJENİN KURUCUSU VE YAZARI",
+        founder_title: "Rəsul Rəhimov",
+        founder_lead: "Rəsul Rəhimov (LinkedIn'de Rasul Rahimov olarak yer alır) Bakü'de yaşayan siber güvenlik öğrencisi ve AethelGuard projesinin kurucusudur.",
+        founder_role: "Kurucu & Geliştirici · AethelGuard",
+        founder_location: "Bakü, Azerbaycan",
+        founder_linkedin: "LinkedIn profili ↗",
+        founder_edu_title: "Eğitim & Kariyer",
+        founder_edu_text: "CyberIQ (CyberIQ Academy) kursunda siber güvenlik eğitimi alıyor. Ağ temelleri, Linux, Windows, Active Directory, Kerberos, SIEM/SOAR, EDR/XDR, IDS/IPS, MITRE ATT&CK ve Red Teaming konularını öğreniyor. Hedefi Junior Cyber Security Specialist veya Cybersecurity Intern (örneğin, ProArch için hazırladığı CV'deki gibi) olarak çalışmaya başlamaktır.",
+        founder_practice_title: "Uygulama & Araçlar",
+        founder_practice_text: "TryHackMe (özellikle SOC Level 1), OverTheWire Bandit ve Hack The Box üzerinde uygulamalı laboratuvarlar yapıyor. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra ve Nginx gibi araçlarla çalışıyor.",
+        founder_projects_title: "Aktif Projeler",
+        founder_projects_text: "Kendi AethelGuard (aethelguardcs.com) siber güvenlik projesini ve web arayüzlerini geliştiriyor, ayrıca Cloudflare DNS ayarları üzerinde çalışıyor. Bunun yanı sıra, çeşitli cyberpunk tarzı web prototipleri (örneğin, AURA müzik çalar ve SOC dashboard) hazırladı.",
+        quota_title: "Araçlara erişim limiti",
+        quota_guest_desc: "Misafir modunda 12 araçtan toplam 10 kez yararlanabilirsiniz. Hesabınıza giriş yaptıktan sonra tüm araçlar sınırsız açılır.",
+        quota_logged_desc: "Hesabınıza giriş yaptınız — 12 aracın tamamı sınırsız ve ücretsiz kullanımınızda.",
+        quota_login_btn: "GİRİŞ YAP — SINIRSIZ KULLANIM",
+        quota_founder_link: "Proje sahibi: Rəsul Rəhimov",
+        quota_guest_note: "Misafir modu · hesap yok",
+        quota_logged_note: "Giriş onaylandı · sınırsız erişim",
+        quota_used_fmt: "KULLANIM: {used}/{limit}",
+        quota_left_fmt: "KALAN: {left}",
+        quota_unlimited_fmt: "SINIRSIZ KULLANIM",
+        quota_exhausted_toast: "Misafir limiti doldu (10/10). Sınırsız kullanım için hesabınıza giriş yapın.",
+        quota_auth_msg: "Misafir limiti doldu (10/10). Giriş yaptıktan sonra tüm araçlar sınırsız açılır.",
+        quota_blocked_output: "[!] Misafir limiti doldu (10/10). Devam etmek için hesabınıza giriş yapın.",
+        footer_founder: "Kurucu & Geliştirici: Rəsul Rəhimov (Rasul Rahimov)",
+        footer_contributor: "Katkıda bulunan: Ulvi Ahadov",
+        footer_linkedin: "LinkedIn ↗",
+        footer_copy: "© 2026 AethelGuard · Rəsul Rəhimov tarafından geliştirildi. Tüm hakları saklıdır.",
         footer_status: "TÜM SOC MODÜLLERİ AKTİF · 12 ARAÇ · 3D KÜRE · MITRE MATRİSİ",
         modal_hotline_tag: "ACİL PROTOKOL // RED ALERT",
         modal_hotline_title: "Acil Siber Olay Bildirimi",
@@ -3569,8 +3809,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       },
       en: {
         page_title: "AETHELGUARD // Sovereign Cyber Defense & Threat Intelligence Platform",
-        page_meta: "AethelGuard — Institutional cybersecurity platform integrating CISA KEV threat intelligence, real-time 3D global globe, 12 SOC/OSINT instruments, and Zero Trust architecture.",
+        page_meta: "AethelGuard — founded by Rəsul Rəhimov, an institutional cybersecurity platform with CISA KEV threat intelligence, a real-time 3D global globe and 12 SOC/OSINT instruments.",
         brand_subtitle: "SOVEREIGN CYBER DEFENSE // SOC v6.0",
+        nav_founder: "Founder",
         nav_map: "Threat Map",
         nav_lab: "Cyber Lab (12)",
         nav_mitre: "MITRE ATT&CK",
@@ -3739,7 +3980,36 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         comp_eyebrow: "REGULATORY COMPLIANCE",
         comp_title: "International Standards & Governance",
         comp_desc: "All operational frameworks adhere strictly to international security mandates, defense controls, and legal frameworks.",
-        footer_copy: "© 2026 AethelGuard Cyber Solutions AG. All rights reserved.",
+        hero_founder_label: "Founder & author:",
+        founder_eyebrow: "FOUNDER & CREATOR OF THE PROJECT",
+        founder_title: "Rəsul Rəhimov",
+        founder_lead: "Rəsul Rəhimov (listed as Rasul Rahimov on LinkedIn) is a cybersecurity student based in Baku and the founder of the AethelGuard project.",
+        founder_role: "Founder & Creator · AethelGuard",
+        founder_location: "Baku, Azerbaijan",
+        founder_linkedin: "LinkedIn profile ↗",
+        founder_edu_title: "Education & Career",
+        founder_edu_text: "He is studying cybersecurity at CyberIQ (CyberIQ Academy), covering networking fundamentals, Linux, Windows, Active Directory, Kerberos, SIEM/SOAR, EDR/XDR, IDS/IPS, MITRE ATT&CK and Red Teaming. His goal is to start as a Junior Cyber Security Specialist or Cybersecurity Intern (as in the CV he prepared for ProArch).",
+        founder_practice_title: "Practice & Tools",
+        founder_practice_text: "He completes hands-on labs on TryHackMe (especially SOC Level 1), OverTheWire Bandit and Hack The Box, and works with Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra and Nginx.",
+        founder_projects_title: "Active Projects",
+        founder_projects_text: "He builds his own AethelGuard (aethelguardcs.com) cybersecurity project and web interfaces, and works on Cloudflare DNS configurations. He has also built several cyberpunk-style web prototypes, such as the AURA music player and a SOC dashboard.",
+        quota_title: "Tool access limit",
+        quota_guest_desc: "In guest mode you can use the 12 tools 10 times in total. After signing in, every tool becomes unlimited.",
+        quota_logged_desc: "You are signed in — all 12 tools are unlimited and free to use.",
+        quota_login_btn: "SIGN IN — UNLIMITED ACCESS",
+        quota_founder_link: "Project owner: Rəsul Rəhimov",
+        quota_guest_note: "Guest mode · no account",
+        quota_logged_note: "Signed in · unlimited access",
+        quota_used_fmt: "USED: {used}/{limit}",
+        quota_left_fmt: "LEFT: {left}",
+        quota_unlimited_fmt: "UNLIMITED ACCESS",
+        quota_exhausted_toast: "Guest limit reached (10/10). Sign in for unlimited use.",
+        quota_auth_msg: "Guest limit reached (10/10). Sign in and all tools unlock without limits.",
+        quota_blocked_output: "[!] Guest limit reached (10/10). Sign in to continue.",
+        footer_founder: "Founder & Creator: Rəsul Rəhimov (Rasul Rahimov)",
+        footer_contributor: "Contributor: Ulvi Ahadov",
+        footer_linkedin: "LinkedIn ↗",
+        footer_copy: "© 2026 AethelGuard · Created by Rəsul Rəhimov. All rights reserved.",
         footer_status: "ALL SOC MODULES OPERATIONAL · 12 SUITES · 3D GLOBE · MITRE MATRIX",
         modal_hotline_tag: "EMERGENCY PROTOCOL // RED ALERT",
         modal_hotline_title: "Urgent Incident Notification",
@@ -3780,8 +4050,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       },
       ru: {
         page_title: "AETHELGUARD // Платформа суверенной киберзащиты и аналитики угроз",
-        page_meta: "AethelGuard — платформа кибербезопасности институционального уровня, объединяющая базу CISA KEV, 3D глобус угроз, 12 инструментов SOC/OSINT и модель Нулевого доверия.",
+        page_meta: "AethelGuard — платформа кибербезопасности, созданная Rəsul Rəhimov: база CISA KEV, 3D глобус угроз и 12 инструментов SOC/OSINT.",
         brand_subtitle: "СУВЕРЕННАЯ КИБЕРЗАЩИТА // SOC v6.0",
+        nav_founder: "Основатель",
         nav_map: "Карта угроз",
         nav_lab: "Инструменты (12)",
         nav_mitre: "MITRE ATT&CK",
@@ -3950,7 +4221,36 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         comp_eyebrow: "СООТВЕТСТВИЕ СТАНДАРТАМ",
         comp_title: "Международные стандарты безопасности",
         comp_desc: "Все процессы и архитектурные решения строго соответствуют международным регуляторным требованиям.",
-        footer_copy: "© 2026 AethelGuard Cyber Solutions AG. Все права защищены.",
+        hero_founder_label: "Основатель и автор:",
+        founder_eyebrow: "ОСНОВАТЕЛЬ И АВТОР ПРОЕКТА",
+        founder_title: "Rəsul Rəhimov",
+        founder_lead: "Rəsul Rəhimov (в LinkedIn — Rasul Rahimov) — студент по кибербезопасности из Баку и основатель проекта AethelGuard.",
+        founder_role: "Основатель и создатель · AethelGuard",
+        founder_location: "Баку, Азербайджан",
+        founder_linkedin: "Профиль LinkedIn ↗",
+        founder_edu_title: "Образование и карьера",
+        founder_edu_text: "Он изучает кибербезопасность в CyberIQ (CyberIQ Academy): основы сетей, Linux, Windows, Active Directory, Kerberos, SIEM/SOAR, EDR/XDR, IDS/IPS, MITRE ATT&CK и Red Teaming. Его цель — начать работу как Junior Cyber Security Specialist или Cybersecurity Intern (как в резюме, подготовленном для ProArch).",
+        founder_practice_title: "Практика и инструменты",
+        founder_practice_text: "Он выполняет практические лаборатории на TryHackMe (особенно SOC Level 1), OverTheWire Bandit и Hack The Box, работает с Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra и Nginx.",
+        founder_projects_title: "Активные проекты",
+        founder_projects_text: "Он развивает собственный проект по кибербезопасности AethelGuard (aethelguardcs.com) и веб-интерфейсы, а также работает с настройками Cloudflare DNS. Кроме того, он создал несколько веб-прототипов в киберпанк-стиле, например музыкальный плеер AURA и SOC dashboard.",
+        quota_title: "Лимит доступа к инструментам",
+        quota_guest_desc: "В гостевом режиме вы можете использовать 12 инструментов в общей сложности 10 раз. После входа все инструменты становятся безлимитными.",
+        quota_logged_desc: "Вы вошли в аккаунт — все 12 инструментов доступны без ограничений и бесплатно.",
+        quota_login_btn: "ВОЙТИ — БЕЗ ОГРАНИЧЕНИЙ",
+        quota_founder_link: "Владелец проекта: Rəsul Rəhimov",
+        quota_guest_note: "Гостевой режим · нет аккаунта",
+        quota_logged_note: "Вход выполнен · без ограничений",
+        quota_used_fmt: "ИСПОЛЬЗОВАНО: {used}/{limit}",
+        quota_left_fmt: "ОСТАЛОСЬ: {left}",
+        quota_unlimited_fmt: "БЕЗ ОГРАНИЧЕНИЙ",
+        quota_exhausted_toast: "Гостевой лимит исчерпан (10/10). Войдите для безлимитного использования.",
+        quota_auth_msg: "Гостевой лимит исчерпан (10/10). После входа все инструменты откроются без ограничений.",
+        quota_blocked_output: "[!] Гостевой лимит исчерпан (10/10). Войдите, чтобы продолжить.",
+        footer_founder: "Основатель и создатель: Rəsul Rəhimov (Rasul Rahimov)",
+        footer_contributor: "Участник: Ulvi Ahadov",
+        footer_linkedin: "LinkedIn ↗",
+        footer_copy: "© 2026 AethelGuard · Создано Rəsul Rəhimov. Все права защищены.",
         footer_status: "ВСЕ МОДУЛИ SOC АКТИВНЫ · 12 ИНСТРУМЕНТОВ · 3D ГЛОБУС · МАТРИЦА MITRE",
         modal_hotline_tag: "ЭКСТРЕННЫЙ ПРОТОКОЛ // RED ALERT",
         modal_hotline_title: "Экстренное оповещение об инциденте",
@@ -4057,6 +4357,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       if (simBtn) simBtn.textContent = isMapSimRunning ? dict.map_btn_pause : dict.map_btn_resume;
 
       if (typeof buildLabSidebar === 'function') buildLabSidebar();
+      try { window.AgQuota?.sync(); } catch (_) {}
 
       if (!silent) showToast('[✓] Language: ' + lang.toUpperCase());
     }
@@ -5169,6 +5470,90 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       }
     });
 
+    /* ==========================================================================
+       5B. GUEST TOOL QUOTA — 10 tool runs for guests, unlimited after sign-in
+       ========================================================================== */
+    const AgQuota = (() => {
+      const LIMIT = 10;
+      const KEY = 'ag_guest_tool_uses';
+      const dict = () => (typeof I18N !== 'undefined' && (I18N[currentLang] || I18N.az)) || {};
+      const fmt = (tpl, vars) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : ''));
+      let memUsed = 0;
+      // Only a session confirmed by the backend (updateAuthUI via /api/auth/me or login) lifts the limit.
+      function loggedIn() { return window.agAuthenticated === true; }
+      function used() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw === null) return memUsed;
+          const n = parseInt(raw, 10);
+          memUsed = Number.isFinite(n) ? Math.max(0, Math.min(LIMIT, n)) : 0;
+          return memUsed;
+        } catch (_) { return memUsed; }
+      }
+      function save(n) {
+        const v = Math.max(0, Math.min(LIMIT, n));
+        memUsed = v;
+        try { localStorage.setItem(KEY, String(v)); } catch (_) {}
+      }
+      function sync() {
+        const d = dict();
+        const panel = document.getElementById('agQuotaPanel');
+        if (!panel) return;
+        const logged = loggedIn();
+        const u = used();
+        const left = Math.max(0, LIMIT - u);
+        panel.classList.toggle('is-unlimited', logged);
+        panel.classList.toggle('is-exhausted', !logged && u >= LIMIT);
+        const desc = document.getElementById('quotaDesc');
+        if (desc) desc.textContent = logged ? (d.quota_logged_desc || '') : (d.quota_guest_desc || '');
+        const note = document.getElementById('quotaStatusNote');
+        if (note) note.textContent = logged ? (d.quota_logged_note || '') : (d.quota_guest_note || '');
+        const st = document.getElementById('quotaStatusText');
+        if (st) st.textContent = logged
+          ? (d.quota_unlimited_fmt || '')
+          : (fmt(d.quota_used_fmt || '', { used: u, limit: LIMIT }) + ' · ' + fmt(d.quota_left_fmt || '', { left: left }));
+        const fill = document.getElementById('quotaMeterFill');
+        if (fill) fill.style.width = logged ? '100%' : Math.round((u / LIMIT) * 100) + '%';
+        const btn = document.getElementById('quotaLoginBtn');
+        if (btn) btn.style.display = logged ? 'none' : 'inline-flex';
+      }
+      function blocked() {
+        const d = dict();
+        showToast('⚠ ' + (d.quota_exhausted_toast || 'Qonaq limiti bitdi (10/10). Daxil olun.'));
+        try {
+          if (typeof openAuthGate === 'function') {
+            openAuthGate();
+            const msg = document.getElementById('authMsg');
+            if (msg) { msg.style.color = 'var(--accent-gold)'; msg.textContent = '[*] ' + (d.quota_auth_msg || ''); }
+          }
+        } catch (_) {}
+        sync();
+      }
+      function consume() {
+        if (loggedIn()) { sync(); return true; }
+        const u = used();
+        if (u >= LIMIT) { blocked(); return false; }
+        save(u + 1);
+        sync();
+        return true;
+      }
+      function blockedOutput() { return [dict().quota_blocked_output || '[!] Qonaq limiti bitdi (10/10). Davam etmək üçün hesabınıza daxil olun.']; }
+      try {
+        window.addEventListener('storage', e => {
+          if (e.key === 'ag_token') {
+            try { if (typeof restoreAuthSession === 'function') { restoreAuthSession(); return; } } catch (_) {}
+          }
+          if (!e.key || e.key === KEY || e.key === 'ag_token') sync();
+        });
+      } catch (_) {}
+      return { LIMIT, loggedIn, used, save, sync, consume, blockedOutput };
+    })();
+    window.AgQuota = AgQuota;
+    AgQuota.sync();
+    document.getElementById('quotaLoginBtn')?.addEventListener('click', () => {
+      try { if (typeof openAuthGate === 'function') openAuthGate(); } catch (_) {}
+    });
+
     buildLabSidebar();
 
     /* ==========================================================================
@@ -5201,6 +5586,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         .replace(/^https?:\/\//i, '').replace(/^mailto:/i, '').split('@').pop().split(/[\/?#: ]/)[0].trim();
 
       if (!isValidDomain(host)) return ['[XƏTA] Zəhmət olmasa düzgün domen adı daxil edin (məsələn: anthropic.com, gov.az).'];
+      if (!AgQuota.consume()) return AgQuota.blockedOutput();
 
       let resData = null;
       if (window.location.protocol !== 'file:') {
@@ -5297,6 +5683,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     async function discoverSubdomains(raw) {
       const host = String(raw || '').trim().toLowerCase().replace(/^https?:\/\//i, '').split(/[\/?#:]/)[0];
       if (!isValidDomain(host)) return ['[XƏTA] Düzgün domen adı daxil edin.'];
+      if (!AgQuota.consume()) return AgQuota.blockedOutput();
 
       if (window.location.protocol !== 'file:') {
         try {
@@ -5399,11 +5786,15 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       );
     }
 
-    [cvssAV, cvssAC, cvssPR, cvssUI, cvssC, cvssIA].forEach(el => el?.addEventListener('change', () => { updateCvss(); playKeyTick(); }));
+    [cvssAV, cvssAC, cvssPR, cvssUI, cvssC, cvssIA].forEach(el => el?.addEventListener('change', () => {
+      if (!AgQuota.consume()) return;
+      updateCvss(); playKeyTick();
+    }));
     updateCvss();
 
     document.querySelectorAll('[data-cvss]').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (!AgQuota.consume()) return;
         const presets = {
           log4shell: { av: '0.85', ac: '0.77', pr: '0.85', ui: '0.85', c: '0.56', ia: '0.56' },
           eternalblue: { av: '0.85', ac: '0.77', pr: '0.85', ui: '0.85', c: '0.56', ia: '0.56' },
@@ -5449,7 +5840,10 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       return out;
     }
 
-    extractIocBtn?.addEventListener('click', () => { playLuxuryChime(850, 0.06); iocOutputBox.textContent = parseIOCs(iocInputText.value).join('\n'); });
+    extractIocBtn?.addEventListener('click', () => {
+      if (!AgQuota.consume()) { iocOutputBox.textContent = AgQuota.blockedOutput().join('\n'); return; }
+      playLuxuryChime(850, 0.06); iocOutputBox.textContent = parseIOCs(iocInputText.value).join('\n');
+    });
     document.getElementById('defangIocBtn')?.addEventListener('click', () => {
       iocInputText.value = iocInputText.value.replace(/https?:\/\//gi, 'hxxp://').replace(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})/g, '$1[.]$2[.]$3[.]$4');
       extractIocBtn?.click();
@@ -5527,6 +5921,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     }
 
     document.getElementById('genStrongPwdBtn')?.addEventListener('click', () => {
+      if (!AgQuota.consume()) return;
       const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()-_=+';
       const arr = new Uint32Array(22);
       window.crypto.getRandomValues(arr);
@@ -5563,6 +5958,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     });
 
     async function computeCryptoHash(message, algo) {
+      if (!AgQuota.consume()) throw new Error(AgQuota.blockedOutput()[0]);
       if (!window.crypto?.subtle) throw new Error('WebCrypto API bu mühitdə əlçatan deyil (HTTPS və ya localhost tələb olunur).');
       const hashBuffer = await crypto.subtle.digest(algo || currentHashAlgo, new TextEncoder().encode(message));
       return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -5588,7 +5984,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       const file = e.target.files?.[0];
       const out = document.getElementById('hashOutputBox');
       if (!file || !out) return;
-      if (file.size > 100 * 1024 * 1024) { out.textContent = '[XƏTA] Fayl ölçüsü maksimum 100 MB ola bilər.'; return; }
+      if (file.size > 100 * 1024 * 1024) { out.textContent = '[XƏTA] Fayl ölçüsü maksimum 100 MB ola bilər.'; hashFileInput.value = ''; return; }
+      if (!AgQuota.consume()) { out.textContent = AgQuota.blockedOutput().join('\n'); hashFileInput.value = ''; return; }
       out.textContent = '[*] Yerli fayl oxunur (' + file.name + ')...';
       try {
         const buf = await file.arrayBuffer();
@@ -5612,6 +6009,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     const osintOutputBox = document.getElementById('osintOutputBox');
 
     async function runCloudflareTrace() {
+      if (!AgQuota.consume()) { const b = AgQuota.blockedOutput(); osintOutputBox.textContent = b.join('\n'); return b; }
       osintOutputBox.textContent = '[*] Cloudflare Edge Trace sorğulanır...';
       playLuxuryChime(920, 0.08);
       try {
@@ -5659,6 +6057,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         osintOutputBox.textContent = err[0];
         return err;
       }
+      if (!AgQuota.consume()) { const b = AgQuota.blockedOutput(); osintOutputBox.textContent = b.join('\n'); return b; }
       osintOutputBox.textContent = '[*] Cloudflare DoH & WAF auditi: ' + target + '...';
 
       const [a, ns] = await Promise.all([doh(target, 'A'), doh(target, 'NS')]);
@@ -5723,6 +6122,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         vtOutputBox.textContent = err[0];
         return err;
       }
+      if (!AgQuota.consume()) { const b = AgQuota.blockedOutput(); vtOutputBox.textContent = b.join('\n'); return b; }
 
       let vtGuiUrl = 'https://www.virustotal.com/gui/';
       if (isUrl) vtGuiUrl += 'url/' + base64UrlEncodeUtf8(target);
@@ -5822,6 +6222,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     }
 
     function inspectJWT(token) {
+      if (!AgQuota.consume()) return AgQuota.blockedOutput().join('\n');
       const raw = String(token || '').trim();
       if (raw.length > 16384) return '[XƏTA] Token ölçüsü maksimum limiti aşır (16 KB).';
       const parts = raw.split('.');
@@ -5870,6 +6271,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     function runCodec(mode) {
       const inp = document.getElementById('codecInputText').value;
       const out = document.getElementById('codecOutputBox');
+      if (!AgQuota.consume()) { out.textContent = AgQuota.blockedOutput().join('\n'); return; }
       try {
         let res = '';
         if (mode === 'b64enc') {
@@ -5983,7 +6385,11 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         const candidates = extractPhoneCandidates(raw);
         if (!candidates.length) {
           document.getElementById('phoneOutputBox').textContent = '[XƏTA] Yoxlamaq üçün nömrə daxil edin və ya fayl yükləyin.';
-          return;
+          return false;
+        }
+        if (!AgQuota.consume()) {
+          document.getElementById('phoneOutputBox').textContent = AgQuota.blockedOutput().join('\n');
+          return false;
         }
         lastResults = candidates.map(validateOneNumber);
         const validList = lastResults.filter(r => r.valid);
@@ -5999,6 +6405,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         if (lastResults.length > 60) preview.push('... və daha ' + (lastResults.length - 60) + ' sətir (hamısı CSV ixracda)');
         document.getElementById('phoneOutputBox').textContent = preview.join('\n');
         playLuxuryChime(980, 0.09);
+        return true;
       }
 
       const dropZone = document.getElementById('phoneDropZone');
@@ -6023,10 +6430,10 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
       document.getElementById('runPhoneValidateBtn')?.addEventListener('click', runPhoneValidation);
       document.getElementById('runPhoneOsintBtn')?.addEventListener('click', async () => {
-        runPhoneValidation();
-        const targetObj = lastResults.find(r => r.valid);
         const out = document.getElementById('phoneOutputBox');
         const linksBox = document.getElementById('phoneOsintLinks');
+        if (!runPhoneValidation()) { if (linksBox) linksBox.style.display = 'none'; return; }
+        const targetObj = lastResults.find(r => r.valid);
         if (!targetObj) {
           out.textContent = '[OSINT XƏTA] Kəşfiyyat üçün ən azı 1 etibarlı E.164 nömrə daxil edin.';
           if (linksBox) linksBox.style.display = 'none';
@@ -6165,6 +6572,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       async function runNetaSearch() {
         const q = sanitizeControlChars(qInput?.value || '');
         if (!q) { outBox.textContent = '[XƏTA] Axtarış üçün dəyər daxil edin.'; return; }
+        if (!AgQuota.consume()) { outBox.textContent = AgQuota.blockedOutput().join('\n'); return; }
         outBox.textContent = '[*] NETA OSINT (' + currentMode.toUpperCase() + ') sorğusu icra olunur: ' + q + '...';
         if (linksBox) { linksBox.style.display = 'none'; linksBox.replaceChildren(); }
 
@@ -6396,7 +6804,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     async function exportSocReport() {
       const report = {
-        meta: { system: 'AethelGuard Sovereign OS v6.0', timestamp: new Date().toISOString(), operator: window.agUser || 'GUEST' },
+        meta: { system: 'AethelGuard Sovereign OS v6.0', founder: 'Rəsul Rəhimov (Rasul Rahimov)', website: 'https://aethelguardcs.com', linkedin: 'https://www.linkedin.com/in/resul-rehimov-84263442a', timestamp: new Date().toISOString(), operator: window.agUser || 'GUEST' },
         cisaKev: { totalCount: kevAllData ? kevAllData.count : kevList.length, lastCve: kevList[0]?.cveID || 'N/A' },
         localIncidents: getLocalIncidents().length,
         terminalHistory: termHistory.slice(-50)
@@ -6727,10 +7135,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     });
 
     // Auth Gate
+    window.agAuthenticated = false;
     const authGate = document.getElementById('authGate');
     const authLogoutBtn = document.getElementById('authLogoutBtn');
 
     function updateAuthUI(username, isAuthenticated) {
+      window.agAuthenticated = Boolean(isAuthenticated && username);
       const hudUserEl = document.getElementById('hudUser');
       if (isAuthenticated && username) {
         window.agUser = username;
@@ -6741,6 +7151,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         if (hudUserEl) hudUserEl.textContent = '[ANALYST: GUEST]';
         if (authLogoutBtn) authLogoutBtn.style.display = 'none';
       }
+      try { window.AgQuota?.sync(); } catch (_) {}
     }
 
     async function restoreAuthSession() {
@@ -6831,6 +7242,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     function completeAuthLogin(json) {
       try { localStorage.setItem('ag_user', json.user.username); localStorage.setItem('ag_token', json.token); } catch (_) {}
       updateAuthUI(json.user.username, true);
+      try { window.AgQuota?.sync(); } catch (_) {}
       if (authPassEl) authPassEl.value = '';
       if (authPass2El) authPass2El.value = '';
       closeAuthGate();
@@ -7333,126 +7745,6 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
           }
         }
         ctx.globalAlpha = 1;
-      }
-    })();
-
-    /* ==========================================================================
-       AETHELGUARD PREMIUM ACCESS (server-authoritative; never trusts local flags)
-       Premium tools: #1 DNS audit, #3 CVSS, #4 IOC, #6 SHA-256/512, #9 JWT.
-       Backend contract: GET /api/billing/subscription,
-       POST /api/billing/checkout, POST /api/billing/portal.
-       ========================================================================= */
-    (() => {
-      const cards = Array.from(document.querySelectorAll('#toolsGrid .tool-card'));
-      const premiumIndexes = [0, 2, 3, 5, 8];
-      const statusEl = document.getElementById('agPremiumStatus');
-      const subscribeBtn = document.getElementById('agPremiumSubscribeBtn');
-      const manageBtn = document.getElementById('agPremiumManageBtn');
-      let premiumActive = false;
-
-      function setPremiumStatus(message) {
-        if (statusEl) statusEl.textContent = message;
-      }
-      function tokenHeaders() {
-        const headers = { 'Accept': 'application/json' };
-        try {
-          const token = localStorage.getItem('ag_token');
-          if (token) headers.Authorization = 'Bearer ' + token;
-        } catch (_) {}
-        return headers;
-      }
-      function setPremiumAccess(active, detail) {
-        premiumActive = Boolean(active);
-        cards.forEach((card, index) => {
-          if (!premiumIndexes.includes(index)) return;
-          card.dataset.premium = 'true';
-          let gate = card.querySelector('.ag-premium-lock');
-          if (!gate) {
-            gate = document.createElement('div');
-            gate.className = 'ag-premium-lock';
-            gate.innerHTML = '<div class="ag-premium-lock-inner"><div class="lock-icon" aria-hidden="true">◇</div><h4>Premium alət</h4><p>Bu moduldan istifadə üçün aktiv AethelGuard Premium abunəliyi tələb olunur.</p><button type="button" class="lux-btn ag-tool-unlock">$5 / AY — GİRİŞ ƏLDƏ ET</button></div>';
-            card.appendChild(gate);
-            gate.querySelector('.ag-tool-unlock')?.addEventListener('click', () => subscribeBtn?.click());
-          }
-          gate.hidden = premiumActive;
-          card.setAttribute('aria-label', premiumActive ? 'Premium alət açıqdır' : 'Premium abunəliyi tələb olunur');
-        });
-        if (premiumActive) setPremiumStatus('PREMIUM AKTİVDİR' + (detail ? ' · ' + detail : ''));
-      }
-      async function refreshPremiumStatus() {
-        if (window.location.protocol === 'file:') {
-          setPremiumAccess(false);
-          setPremiumStatus('Backend qoşulmayıb · preview rejimi');
-          return;
-        }
-        try {
-          const headers = tokenHeaders();
-          const response = await fetch('/api/billing/subscription', { headers, cache:'no-store', signal:AbortSignal.timeout(5000) });
-          if (!response.ok) throw new Error(response.status === 401 ? 'AUTH' : 'BILLING_NOT_READY');
-          const data = await response.json();
-          const expiry = data.current_period_end ? Date.parse(data.current_period_end) : 0;
-          const active = data.active === true || (data.status === 'active' && (!expiry || expiry > Date.now()));
-          setPremiumAccess(active, data.current_period_end ? ('bitmə: ' + new Date(data.current_period_end).toLocaleDateString()) : '');
-          if (!active) setPremiumStatus('Abunəlik aktiv deyil');
-        } catch (error) {
-          setPremiumAccess(false);
-          setPremiumStatus(error.message === 'AUTH' ? 'Giriş tələb olunur' : 'Ödəniş backend-i konfiqurasiya edilməyib');
-        }
-      }
-      async function startCheckout() {
-        const headers = tokenHeaders();
-        if (!headers.Authorization) {
-          setPremiumStatus('Əvvəlcə hesabınıza daxil olun');
-          if (typeof openAuthGate === 'function') openAuthGate();
-          else showToast('Premium üçün əvvəlcə daxil olun.');
-          return;
-        }
-        if (window.location.protocol === 'file:') {
-          showToast('Abunəlik üçün saytı backend server üzərindən açın.');
-          return;
-        }
-        subscribeBtn.disabled = true;
-        setPremiumStatus('Təhlükəsiz checkout hazırlanır…');
-        try {
-          headers['Content-Type'] = 'application/json';
-          const response = await fetch('/api/billing/checkout', {
-            method:'POST', headers,
-            body:JSON.stringify({ plan:'premium_monthly', amount:5, currency:'USD', interval:'month', success_url:location.origin + '/?billing=success', cancel_url:location.href }),
-            signal:AbortSignal.timeout(10000)
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok || !data.checkout_url) throw new Error(data.message || 'Checkout hazır deyil. Serverdə ödəniş provayderini konfiqurasiya edin.');
-          const checkoutUrl = new URL(data.checkout_url, location.href);
-          if (checkoutUrl.protocol !== 'https:') throw new Error('Ödəniş keçidi təhlükəsiz HTTPS olmalıdır.');
-          location.assign(checkoutUrl.href);
-        } catch (error) {
-          setPremiumStatus('Checkout hazır deyil');
-          showToast(error.message || 'Ödəniş xidməti əlçatan deyil.');
-        } finally { subscribeBtn.disabled = false; }
-      }
-      async function manageSubscription() {
-        const headers = tokenHeaders();
-        if (!headers.Authorization) {
-          if (typeof openAuthGate === 'function') openAuthGate();
-          setPremiumStatus('Abunəliyi idarə etmək üçün daxil olun');
-          return;
-        }
-        try {
-          const response = await fetch('/api/billing/portal', { method:'POST', headers, signal:AbortSignal.timeout(8000) });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok || !data.portal_url) throw new Error('Abunəlik idarəetmə portalı backend-də aktiv deyil.');
-          const portal = new URL(data.portal_url, location.href);
-          if (portal.protocol !== 'https:') throw new Error('Portal keçidi HTTPS olmalıdır.');
-          location.assign(portal.href);
-        } catch (error) { showToast(error.message); }
-      }
-      subscribeBtn?.addEventListener('click', startCheckout);
-      manageBtn?.addEventListener('click', manageSubscription);
-      setPremiumAccess(false);
-      refreshPremiumStatus();
-      if (new URLSearchParams(location.search).get('billing') === 'success') {
-        setPremiumStatus('Ödəniş yoxlanılır…');
-        setTimeout(refreshPremiumStatus, 1200);
       }
     })();
 
