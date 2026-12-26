@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aethelguards.netlify.app/">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-  <meta name="keywords" content="AethelGuard, Rəsul Rəhimov, Rasul Rahimov, cybersecurity, SOC, CISA KEV, SOC Level 1, Baku, Azerbaijan, CyberIQ">
+  <meta name="keywords" content="AethelGuard, Rəsul Rəhimov, Rasul Rahimov, Murad Osmanov, Ulvi Ahadov, Pentester, cybersecurity, SOC, CISA KEV, SOC Level 1, Baku, Azerbaijan, CyberIQ">
   <meta property="og:site_name" content="AethelGuard">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AETHELGUARD // Rəsul Rəhimov">
@@ -48,6 +48,20 @@
         "name": "AethelGuard",
         "url": "https://aethelguardcs.com",
         "founder": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
+        "member": [
+          {
+            "@type": "Person",
+            "name": "Murad Osmanov",
+            "jobTitle": "Pentester",
+            "sameAs": ["https://www.linkedin.com/in/murat-osmanov-3274ba413/"]
+          },
+          {
+            "@type": "Person",
+            "name": "Ulvi Ahadov",
+            "jobTitle": "Pentester",
+            "sameAs": ["https://www.linkedin.com/in/uahadov/"]
+          }
+        ],
         "sameAs": ["https://aethelguards.netlify.app/"]
       },
       {
@@ -2092,6 +2106,39 @@
       border: 1px solid var(--border-subtle); background: rgba(210,178,107,.05);
       padding: 6px 11px; border-radius: 999px; letter-spacing: .3px;
     }
+
+    /* Team members (additive, neon-compatible) */
+    .team-panel {
+      margin-top: 22px; padding: 24px 26px;
+      border: 1px solid rgba(210,178,107,.26); border-radius: 16px;
+      background: radial-gradient(ellipse at 12% 0%, rgba(103,232,249,.09), transparent 46%),
+                  linear-gradient(135deg, rgba(14,23,36,.92), rgba(8,13,22,.94));
+      box-shadow: 0 18px 46px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.04);
+    }
+    .team-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; margin-bottom: 16px; }
+    .team-title { font-family: var(--font-display, var(--font-serif)); font-size: 1.35rem; font-weight: 600; color: #FCF9F2; letter-spacing: .4px; margin: 0; }
+    .team-lead { margin: 0; color: var(--text-secondary); font-size: .86rem; line-height: 1.6; max-width: 560px; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .team-card {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 16px 18px; border: 1px solid var(--border-subtle); border-radius: 12px;
+      background: rgba(7,12,20,.6);
+    }
+    .team-monogram {
+      flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+      font-family: var(--font-display, var(--font-mono)); font-size: .95rem; font-weight: 700; letter-spacing: 1px;
+      color: #041016; background: linear-gradient(135deg, #67e8f9, #EBD292);
+      box-shadow: 0 0 18px rgba(103,232,249,.28), inset 0 1px rgba(255,255,255,.5);
+    }
+    .team-info { min-width: 0; flex: 1 1 150px; }
+    .team-name { font-family: var(--font-display, var(--font-serif)); font-size: 1.08rem; font-weight: 600; color: #FCF9F2; letter-spacing: .3px; }
+    .team-role { margin-top: 3px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: 1.3px; text-transform: uppercase; color: #67e8f9; }
+    .team-link { text-decoration: none; white-space: nowrap; font-size: .68rem !important; }
+    @media (max-width: 760px) {
+      .team-grid { grid-template-columns: 1fr; }
+      .team-panel { padding: 20px 18px; }
+      .team-link { width: 100%; justify-content: center; }
+    }
     .ag-credits a { color: var(--accent-gold-light); text-decoration: none; border-bottom: 1px solid rgba(210,178,107,.35); }
     .ag-credits a:hover { color: #FFF4D2; border-color: var(--accent-gold); }
 
@@ -2594,7 +2641,7 @@
       <button type="button" class="oauth-setup-toggle" id="oauthSetupToggle" hidden>⚙ <span data-i18n="auth_setup_title">Provayder quraşdırması</span></button>
       <div class="ag-provider-setup" id="oauthSetupPanel" hidden>
         <div class="setup-title" data-i18n="auth_setup_title">Provayder quraşdırması</div>
-        <div class="setup-hint" data-i18n="auth_setup_hint">Yalnız SOC Commander və ya lokal administrator üçün. Açarlar serverdə saxlanılır, brauzerə qaytarılmır.</div>
+        <div class="setup-hint" data-i18n="auth_setup_hint">Yalnız Baş Admin, Admin və ya lokal administrator üçün. Açarlar serverdə saxlanılır, brauzerə qaytarılmır.</div>
         <div class="setup-grid">
           <label><span data-i18n="auth_setup_google">Google Client ID</span><input class="lux-input" id="cfgGoogleClientId" autocomplete="off" spellcheck="false" placeholder="123456789-xxx.apps.googleusercontent.com"></label>
           <label><span data-i18n="auth_setup_ms_id">Microsoft Client ID</span><input class="lux-input" id="cfgMsClientId" autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></label>
@@ -2816,7 +2863,7 @@
       <span class="qt-item"><span data-i18n="hud_latency">GECİKMƏ:</span> <strong id="pingValue">…</strong></span>
       <span class="qt-item"><span data-i18n="hud_utc">UTC:</span> <strong id="hudUtcClock">--:--:--</strong></span>
       <span class="qt-item"><span data-i18n="hud_cisa">CISA KEV:</span> <strong id="kevTotalHud">…</strong></span>
-      <span class="qt-item" id="hudUser">[ANALYST: GUEST]</span>
+      <span class="qt-item" id="hudUser">[QONAQ]</span>
       <button class="audio-toggle-btn" id="audioToggleBtn" type="button" title="Audio Chimes">
         <span id="audioStatusText" data-i18n="audio_off">SƏS: SÖNÜLÜ</span>
       </button>
@@ -2870,6 +2917,32 @@
 
         <div class="founder-tags" aria-label="Tools &amp; focus areas">
           <span>TryHackMe</span><span>OverTheWire Bandit</span><span>Hack The Box</span><span>Wazuh</span><span>Splunk</span><span>Nmap</span><span>Wireshark</span><span>Burp Suite</span><span>ffuf</span><span>Hydra</span><span>Nginx</span><span>Active Directory</span><span>Kerberos</span><span>SIEM / SOAR</span><span>EDR / XDR</span><span>MITRE ATT&amp;CK</span><span>Cloudflare DNS</span>
+        </div>
+      </div>
+
+      <!-- TEAM MEMBERS (additive) -->
+      <div class="team-panel" id="team" aria-labelledby="teamTitle">
+        <div class="team-head">
+          <h3 class="team-title" id="teamTitle" data-i18n="team_title">Komanda</h3>
+          <p class="team-lead" data-i18n="team_lead">AethelGuard komandası: penetrasiya testləri və təhlükəsizlik tədqiqatları.</p>
+        </div>
+        <div class="team-grid">
+          <article class="team-card">
+            <div class="team-monogram" aria-hidden="true">MO</div>
+            <div class="team-info">
+              <div class="team-name">Murad Osmanov</div>
+              <div class="team-role" data-i18n="team_role_pentester">Pentester</div>
+            </div>
+            <a class="lux-btn lux-btn-outline lux-btn-sm team-link" href="https://www.linkedin.com/in/murat-osmanov-3274ba413/" target="_blank" rel="noopener noreferrer" aria-label="Murad Osmanov — LinkedIn"><span data-i18n="founder_linkedin">LinkedIn profili ↗</span></a>
+          </article>
+          <article class="team-card">
+            <div class="team-monogram" aria-hidden="true">UA</div>
+            <div class="team-info">
+              <div class="team-name">Ulvi Ahadov</div>
+              <div class="team-role" data-i18n="team_role_pentester">Pentester</div>
+            </div>
+            <a class="lux-btn lux-btn-outline lux-btn-sm team-link" href="https://www.linkedin.com/in/uahadov/" target="_blank" rel="noopener noreferrer" aria-label="Ulvi Ahadov — LinkedIn"><span data-i18n="founder_linkedin">LinkedIn profili ↗</span></a>
+          </article>
         </div>
       </div>
     </section>
@@ -4006,6 +4079,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_text: "TryHackMe (xüsusilə SOC Level 1), OverTheWire Bandit və Hack The Box üzərində praktiki laboratoriyalar edir. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra və Nginx kimi alətlərlə işləyir.",
         founder_projects_title: "Aktiv Layihələr",
         founder_projects_text: "Özünün AethelGuard (aethelguardcs.com) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.",
+        team_title: "Komanda",
+        team_lead: "AethelGuard komandası: penetrasiya testləri və təhlükəsizlik tədqiqatları.",
+        team_role_pentester: "Pentester",
         quota_title: "Alətlərə giriş limiti",
         quota_guest_desc: "Qonaq rejimində 12 alətdən cəmi 10 dəfə istifadə edə bilərsiniz. Hesabınıza daxil olduqdan sonra bütün alətlər limitsiz açılır.",
         quota_logged_desc: "Hesabınıza daxil olmusunuz — bütün 12 alət limitsiz və pulsuz istifadənizdədir.",
@@ -4068,7 +4144,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_btn_microsoft: "Microsoft ilə davam et",
         auth_btn_phone: "Telefon nömrəsi ilə (SMS)",
         auth_setup_title: "Provayder quraşdırması",
-        auth_setup_hint: "Yalnız SOC Commander və ya lokal administrator üçün. Açarlar serverdə saxlanılır, brauzerə qaytarılmır.",
+        auth_setup_hint: "Yalnız Baş Admin, Admin və ya lokal administrator üçün. Açarlar serverdə saxlanılır, brauzerə qaytarılmır.",
         auth_setup_google: "Google Client ID",
         auth_setup_ms_id: "Microsoft Client ID",
         auth_setup_apple_id: "Apple Service ID",
@@ -4082,7 +4158,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "QURAŞDIRMANI YADDA SAXLA",
         auth_setup_saving: "Yadda saxlanılır...",
         auth_setup_saved: "Provayder quraşdırması yadda saxlanıldı.",
-        auth_provider_not_configured: "{provider} ilə giriş hələ aktiv deyil. SOC Commander provayder quraşdırmasında açarı əlavə etməlidir.",
+        auth_provider_not_configured: "{provider} ilə giriş hələ aktiv deyil. Baş Admin provayder quraşdırmasında açarı əlavə etməlidir.",
         auth_provider_starting: "Provayderə qoşulur...",
         auth_provider_waiting: "Microsoft pəncərəsində girişi tamamlayın...",
         auth_provider_exchanging: "Giriş təsdiqlənir...",
@@ -4090,7 +4166,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_provider_cancelled: "Giriş ləğv edildi.",
         auth_provider_success: "Giriş uğurla tamamlandı!",
         auth_provider_error: "Provayder girişi uğursuz oldu.",
-        auth_phone_otp_hint: "Telefon nömrənizi daxil edin və SMS ilə gələn 6 rəqəmli kodu yazın."
+        auth_phone_otp_hint: "Telefon nömrənizi daxil edin və SMS ilə gələn 6 rəqəmli kodu yazın.",
+        role_top_admin: "Baş Admin",
+        role_admin: "Admin",
+        role_soc_commander: "SOC Komandiri",
+        role_analyst: "Analitik",
+        role_guest: "Qonaq",
       },
       tr: {
         page_title: "AETHELGUARD // Küresel Siber Savunma & Güvenlik İstihbarat Platformu",
@@ -4278,6 +4359,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_text: "TryHackMe (özellikle SOC Level 1), OverTheWire Bandit ve Hack The Box üzerinde uygulamalı laboratuvarlar yapıyor. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra ve Nginx gibi araçlarla çalışıyor.",
         founder_projects_title: "Aktif Projeler",
         founder_projects_text: "Kendi AethelGuard (aethelguardcs.com) siber güvenlik projesini ve web arayüzlerini geliştiriyor, ayrıca Cloudflare DNS ayarları üzerinde çalışıyor. Bunun yanı sıra, çeşitli cyberpunk tarzı web prototipleri (örneğin, AURA müzik çalar ve SOC dashboard) hazırladı.",
+        team_title: "Ekip",
+        team_lead: "AethelGuard ekibi: sızma testleri ve güvenlik araştırmaları.",
+        team_role_pentester: "Pentester",
         quota_title: "Araçlara erişim limiti",
         quota_guest_desc: "Misafir modunda 12 araçtan toplam 10 kez yararlanabilirsiniz. Hesabınıza giriş yaptıktan sonra tüm araçlar sınırsız açılır.",
         quota_logged_desc: "Hesabınıza giriş yaptınız — 12 aracın tamamı sınırsız ve ücretsiz kullanımınızda.",
@@ -4340,7 +4424,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_btn_microsoft: "Microsoft ile devam et",
         auth_btn_phone: "Telefon numarası ile (SMS)",
         auth_setup_title: "Sağlayıcı yapılandırması",
-        auth_setup_hint: "Yalnızca SOC Commander veya yerel yönetici için. Anahtarlar sunucuda saklanır, tarayıcıya döndürülmez.",
+        auth_setup_hint: "Yalnızca Baş Admin, Admin veya yerel yönetici için. Anahtarlar sunucuda saklanır, tarayıcıya döndürülmez.",
         auth_setup_google: "Google Client ID",
         auth_setup_ms_id: "Microsoft Client ID",
         auth_setup_apple_id: "Apple Service ID",
@@ -4354,7 +4438,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "YAPILANDIRMAYI KAYDET",
         auth_setup_saving: "Kaydediliyor...",
         auth_setup_saved: "Sağlayıcı yapılandırması kaydedildi.",
-        auth_provider_not_configured: "{provider} ile giriş henüz etkin değil. SOC Commander sağlayıcı yapılandırmasında anahtarı eklemelidir.",
+        auth_provider_not_configured: "{provider} ile giriş henüz etkin değil. Baş Admin sağlayıcı yapılandırmasında anahtarı eklemelidir.",
         auth_provider_starting: "Sağlayıcıya bağlanılıyor...",
         auth_provider_waiting: "Microsoft penceresinde girişi tamamlayın...",
         auth_provider_exchanging: "Giriş doğrulanıyor...",
@@ -4362,7 +4446,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_provider_cancelled: "Giriş iptal edildi.",
         auth_provider_success: "Giriş başarıyla tamamlandı!",
         auth_provider_error: "Sağlayıcı girişi başarısız oldu.",
-        auth_phone_otp_hint: "Telefon numaranızı girin ve SMS ile gelen 6 haneli kodu yazın."
+        auth_phone_otp_hint: "Telefon numaranızı girin ve SMS ile gelen 6 haneli kodu yazın.",
+        role_top_admin: "Baş Admin",
+        role_admin: "Admin",
+        role_soc_commander: "SOC Komutanı",
+        role_analyst: "Analist",
+        role_guest: "Misafir",
       },
       en: {
         page_title: "AETHELGUARD // Sovereign Cyber Defense & Threat Intelligence Platform",
@@ -4550,6 +4639,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_text: "He completes hands-on labs on TryHackMe (especially SOC Level 1), OverTheWire Bandit and Hack The Box, and works with Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra and Nginx.",
         founder_projects_title: "Active Projects",
         founder_projects_text: "He builds his own AethelGuard (aethelguardcs.com) cybersecurity project and web interfaces, and works on Cloudflare DNS configurations. He has also built several cyberpunk-style web prototypes, such as the AURA music player and a SOC dashboard.",
+        team_title: "Team",
+        team_lead: "The AethelGuard team: penetration testing and security research.",
+        team_role_pentester: "Pentester",
         quota_title: "Tool access limit",
         quota_guest_desc: "In guest mode you can use the 12 tools 10 times in total. After signing in, every tool becomes unlimited.",
         quota_logged_desc: "You are signed in — all 12 tools are unlimited and free to use.",
@@ -4612,7 +4704,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_btn_microsoft: "Continue with Microsoft",
         auth_btn_phone: "Continue with phone (SMS)",
         auth_setup_title: "Provider setup",
-        auth_setup_hint: "For SOC Commander or local administrator only. Keys stay on the server and are never returned to the browser.",
+        auth_setup_hint: "For Baş Admin (Head Admin), Admin or local administrator only. Keys stay on the server and are never returned to the browser.",
         auth_setup_google: "Google Client ID",
         auth_setup_ms_id: "Microsoft Client ID",
         auth_setup_apple_id: "Apple Service ID",
@@ -4626,7 +4718,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "SAVE CONFIGURATION",
         auth_setup_saving: "Saving...",
         auth_setup_saved: "Provider configuration saved.",
-        auth_provider_not_configured: "{provider} sign-in is not active yet. A SOC Commander must add its key in provider setup.",
+        auth_provider_not_configured: "{provider} sign-in is not active yet. A Baş Admin (Head Admin) must add its key in provider setup.",
         auth_provider_starting: "Connecting to provider...",
         auth_provider_waiting: "Complete sign-in in the Microsoft window...",
         auth_provider_exchanging: "Verifying sign-in...",
@@ -4634,7 +4726,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_provider_cancelled: "Sign-in was cancelled.",
         auth_provider_success: "Sign-in completed successfully!",
         auth_provider_error: "Provider sign-in failed.",
-        auth_phone_otp_hint: "Enter your phone number and the 6-digit code sent by SMS."
+        auth_phone_otp_hint: "Enter your phone number and the 6-digit code sent by SMS.",
+        role_top_admin: "Head Admin",
+        role_admin: "Admin",
+        role_soc_commander: "SOC Commander",
+        role_analyst: "Analyst",
+        role_guest: "Guest",
       },
       ru: {
         page_title: "AETHELGUARD // Платформа суверенной киберзащиты и аналитики угроз",
@@ -4822,6 +4919,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_text: "Он выполняет практические лаборатории на TryHackMe (особенно SOC Level 1), OverTheWire Bandit и Hack The Box, работает с Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra и Nginx.",
         founder_projects_title: "Активные проекты",
         founder_projects_text: "Он развивает собственный проект по кибербезопасности AethelGuard (aethelguardcs.com) и веб-интерфейсы, а также работает с настройками Cloudflare DNS. Кроме того, он создал несколько веб-прототипов в киберпанк-стиле, например музыкальный плеер AURA и SOC dashboard.",
+        team_title: "Команда",
+        team_lead: "Команда AethelGuard: пентесты и исследования безопасности.",
+        team_role_pentester: "Пентестер",
         quota_title: "Лимит доступа к инструментам",
         quota_guest_desc: "В гостевом режиме вы можете использовать 12 инструментов в общей сложности 10 раз. После входа все инструменты становятся безлимитными.",
         quota_logged_desc: "Вы вошли в аккаунт — все 12 инструментов доступны без ограничений и бесплатно.",
@@ -4884,7 +4984,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_btn_microsoft: "Продолжить с Microsoft",
         auth_btn_phone: "Продолжить по телефону (SMS)",
         auth_setup_title: "Настройка провайдеров",
-        auth_setup_hint: "Только для SOC Commander или локального администратора. Ключи хранятся на сервере и не возвращаются в браузер.",
+        auth_setup_hint: "Только для Baş Admin (главного администратора), Admin или локального администратора. Ключи хранятся на сервере и не возвращаются в браузер.",
         auth_setup_google: "Google Client ID",
         auth_setup_ms_id: "Microsoft Client ID",
         auth_setup_apple_id: "Apple Service ID",
@@ -4898,7 +4998,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "СОХРАНИТЬ НАСТРОЙКИ",
         auth_setup_saving: "Сохранение...",
         auth_setup_saved: "Настройки провайдеров сохранены.",
-        auth_provider_not_configured: "Вход через {provider} пока не активен. SOC Commander должен добавить ключ в настройках провайдеров.",
+        auth_provider_not_configured: "Вход через {provider} пока не активен. Baş Admin (главный администратор) должен добавить ключ в настройках провайдеров.",
         auth_provider_starting: "Подключение к провайдеру...",
         auth_provider_waiting: "Завершите вход в окне Microsoft...",
         auth_provider_exchanging: "Проверка входа...",
@@ -4906,7 +5006,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_provider_cancelled: "Вход отменён.",
         auth_provider_success: "Вход успешно завершён!",
         auth_provider_error: "Ошибка входа через провайдера.",
-        auth_phone_otp_hint: "Введите номер телефона и 6-значный код из SMS."
+        auth_phone_otp_hint: "Введите номер телефона и 6-значный код из SMS.",
+        role_top_admin: "Главный администратор",
+        role_admin: "Администратор",
+        role_soc_commander: "Командир SOC",
+        role_analyst: "Аналитик",
+        role_guest: "Гость",
       }
     };
 
@@ -4976,6 +5081,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       if (simBtn) simBtn.textContent = isMapSimRunning ? dict.map_btn_pause : dict.map_btn_resume;
 
       if (typeof buildLabSidebar === 'function') buildLabSidebar();
+      if (typeof window.agRefreshRoleUI === 'function') window.agRefreshRoleUI();
       try { window.AgQuota?.sync(); } catch (_) {}
 
       if (!silent) showToast('[✓] Language: ' + lang.toUpperCase());
@@ -7423,7 +7529,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     async function exportSocReport() {
       const report = {
-        meta: { system: 'AethelGuard Sovereign OS v6.0', founder: 'Rəsul Rəhimov (Rasul Rahimov)', website: 'https://aethelguardcs.com', linkedin: 'https://www.linkedin.com/in/resul-rehimov-84263442a', timestamp: new Date().toISOString(), operator: window.agUser || 'GUEST' },
+        meta: { system: 'AethelGuard Sovereign OS v6.0', founder: 'Rəsul Rəhimov (Rasul Rahimov)', website: 'https://aethelguardcs.com', linkedin: 'https://www.linkedin.com/in/resul-rehimov-84263442a', timestamp: new Date().toISOString(), role: window.agUserRole || 'GUEST', user: window.agUser || 'GUEST' },
         cisaKev: { totalCount: kevAllData ? kevAllData.count : kevList.length, lastCve: kevList[0]?.cveID || 'N/A' },
         localIncidents: getLocalIncidents().length,
         terminalHistory: termHistory.slice(-50)
@@ -7613,7 +7719,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
           exportSocReport();
           printTermLines([{ text: '[✓] Hesabat ixrac edildi.', cls: 'green' }]);
         } else if (mainCmd === 'whoami') {
-          printTermLines([{ text: 'Operator: ' + (window.agUser || 'GUEST'), cls: 'gold' }]);
+          printTermLines([{ text: agUserDisplayRole() + ': ' + (window.agUser || 'GUEST'), cls: 'gold' }]);
         } else if (mainCmd === 'audio') {
           audioToggleBtn?.click();
           printTermLines([{ text: 'Səs: ' + (audioEnabled ? 'AKTİV' : 'SÖNÜLÜ'), cls: 'yellow' }]);
@@ -7755,22 +7861,70 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     // Auth Gate
     window.agAuthenticated = false;
+    window.agUserRole = 'GUEST';
     const authGate = document.getElementById('authGate');
     const authLogoutBtn = document.getElementById('authLogoutBtn');
 
-    function updateAuthUI(username, isAuthenticated) {
-      window.agAuthenticated = Boolean(isAuthenticated && username);
+    function agRoleLabel(role) {
+      const dict = (typeof I18N !== 'undefined' && (I18N[currentLang] || I18N.az)) || {};
+      switch (String(role || '')) {
+        case 'Baş Admin': return dict.role_top_admin || 'Baş Admin';
+        case 'Admin': return dict.role_admin || 'Admin';
+        case 'SOC Commander': return dict.role_soc_commander || 'SOC Commander';
+        case 'SOC Security Analyst': return dict.role_analyst || 'Analitik';
+        default: return role ? String(role) : (dict.role_analyst || 'Analitik');
+      }
+    }
+
+    function agUserDisplayRole() {
+      if (!window.agAuthenticated) {
+        const dict = (typeof I18N !== 'undefined' && (I18N[currentLang] || I18N.az)) || {};
+        return dict.role_guest || 'Qonaq';
+      }
+      return agRoleLabel(window.agUserRole);
+    }
+
+    function agRefreshRoleUI() {
       const hudUserEl = document.getElementById('hudUser');
+      if (!hudUserEl) return;
+      const hudLocale = (typeof currentLang !== 'undefined' && currentLang) || 'az';
+      const hudRole = String(agUserDisplayRole()).toLocaleUpperCase(hudLocale);
+      hudUserEl.textContent = window.agAuthenticated
+        ? '[' + hudRole + ': ' + (window.agUser || 'GUEST') + ']'
+        : '[' + hudRole + ']';
+    }
+    window.agRefreshRoleUI = agRefreshRoleUI;
+
+    function updateAuthUI(username, isAuthenticated, role) {
+      window.agAuthenticated = Boolean(isAuthenticated && username);
       if (isAuthenticated && username) {
         window.agUser = username;
-        if (hudUserEl) hudUserEl.textContent = '[ANALYST: ' + username + ']';
+        window.agUserRole = role || 'SOC Security Analyst';
+        try { localStorage.setItem('ag_role', window.agUserRole); } catch (_) {}
         if (authLogoutBtn) authLogoutBtn.style.display = 'inline-flex';
       } else {
         window.agUser = 'GUEST';
-        if (hudUserEl) hudUserEl.textContent = '[ANALYST: GUEST]';
+        window.agUserRole = 'GUEST';
+        try { localStorage.removeItem('ag_role'); } catch (_) {}
         if (authLogoutBtn) authLogoutBtn.style.display = 'none';
       }
+      agRefreshRoleUI();
       try { window.AgQuota?.sync(); } catch (_) {}
+    }
+
+    async function syncAuthRole() {
+      let token = null;
+      try { token = localStorage.getItem('ag_token'); } catch (_) {}
+      if (!token || window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token }, cache: 'no-store', signal: AbortSignal.timeout(4500) });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json || !json.ok || !json.user || !json.user.username) return;
+        try { if (localStorage.getItem('ag_token') !== token) return; } catch (_) { return; }
+        if (window.agAuthenticated && window.agUser !== json.user.username) return;
+        updateAuthUI(json.user.username, true, json.user.role);
+      } catch (_) {}
     }
 
     async function restoreAuthSession() {
@@ -7787,13 +7941,14 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
             // Yeni giriş (məs. OAuth callback) baş veribsə, köhnə sessiya cavabı onu üzərinə yazmasın
             if (!stillSameToken()) return;
             localStorage.setItem('ag_user', json.user.username);
-            updateAuthUI(json.user.username, true);
+            try { localStorage.setItem('ag_role', json.user.role || 'SOC Security Analyst'); } catch (_) {}
+            updateAuthUI(json.user.username, true, json.user.role);
             return;
           }
         }
       } catch (_) {}
       if (!stillSameToken()) return;
-      try { localStorage.removeItem('ag_token'); localStorage.removeItem('ag_user'); } catch (_) {}
+      try { localStorage.removeItem('ag_token'); localStorage.removeItem('ag_user'); localStorage.removeItem('ag_role'); } catch (_) {}
       updateAuthUI(null, false);
     }
     restoreAuthSession();
@@ -7814,15 +7969,20 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       if (token && window.location.protocol !== 'file:') {
         try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, signal: AbortSignal.timeout(4000) }); } catch (_) {}
       }
-      try { localStorage.removeItem('ag_token'); localStorage.removeItem('ag_user'); } catch (_) {}
+      try { localStorage.removeItem('ag_token'); localStorage.removeItem('ag_user'); localStorage.removeItem('ag_role'); } catch (_) {}
       updateAuthUI(null, false);
+      // Admin sessiyası bitdikdə provayder quraşdırma paneli dərhal gizlədilir və konfiqurasiya yenilənir
+      try { agProviderConfig.canConfigureProviders = false; applyProviderConfigState(agProviderConfig); } catch (_) {}
+      try { initAuthProviders(); } catch (_) {}
       closeAuthGate();
       showToast('[✓] Sessiya təhlükəsiz şəkildə bağlandı');
     });
 
     document.getElementById('guestBtn')?.addEventListener('click', () => {
-      try { localStorage.removeItem('ag_token'); localStorage.setItem('ag_user', 'GUEST'); } catch (_) {}
+      try { localStorage.removeItem('ag_token'); localStorage.removeItem('ag_role'); localStorage.setItem('ag_user', 'GUEST'); } catch (_) {}
       updateAuthUI(null, false);
+      try { agProviderConfig.canConfigureProviders = false; applyProviderConfigState(agProviderConfig); } catch (_) {}
+      try { initAuthProviders(); } catch (_) {}
       closeAuthGate();
       showToast('[✓] Qonaq rejimi aktivdir');
     });
@@ -7864,8 +8024,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     tabOtp?.addEventListener('click', () => setAuthMode('otp'));
 
     function completeAuthLogin(json) {
-      try { localStorage.setItem('ag_user', json.user.username); localStorage.setItem('ag_token', json.token); } catch (_) {}
-      updateAuthUI(json.user.username, true);
+      const role = json.user.role || 'SOC Security Analyst';
+      try { localStorage.setItem('ag_user', json.user.username); localStorage.setItem('ag_token', json.token); localStorage.setItem('ag_role', role); } catch (_) {}
+      updateAuthUI(json.user.username, true, role);
       try { window.AgQuota?.sync(); } catch (_) {}
       if (authPassEl) authPassEl.value = '';
       if (authPass2El) authPass2El.value = '';
@@ -7873,7 +8034,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       showToast('[✓] Xoş gəldiniz, ' + window.agUser);
       playLuxuryChime(1200, 0.15);
       // Admin sessiyası yarananda provayder quraşdırma paneli görünməlidir
-      window.setTimeout(() => { try { initAuthProviders(); } catch (_) {} }, 0);
+      window.setTimeout(() => { try { initAuthProviders(); } catch (_) {} try { syncAuthRole(); } catch (_) {} }, 0);
     }
 
     document.getElementById('sendOtpBtn')?.addEventListener('click', async () => {

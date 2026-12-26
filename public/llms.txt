@@ -25,6 +25,11 @@ He does hands-on labs on TryHackMe (especially SOC Level 1), OverTheWire Bandit 
 
 He builds the AethelGuard cybersecurity project (aethelguardcs.com) and its web interfaces, and works with Cloudflare DNS configurations. He has also built cyberpunk-style web prototypes, including the AURA music player and a SOC dashboard.
 
+## Team
+
+- Murad Osmanov — Pentester — LinkedIn: https://www.linkedin.com/in/murat-osmanov-3274ba413/
+- Ulvi Ahadov — Pentester — LinkedIn: https://www.linkedin.com/in/uahadov/
+
 ## About AethelGuard
 
 AethelGuard is a single-page cybersecurity platform with four languages (Azerbaijani, Turkish, English, Russian). It combines:
@@ -40,6 +45,7 @@ AethelGuard is a single-page cybersecurity platform with four languages (Azerbai
 
 - Guests can run the tools 10 times in total.
 - Signing in with a verified account removes the limit and unlocks unlimited tool use.
+- Role hierarchy: CYBER_C is always the top-level Baş Admin (Head Admin); CYBERIQ is always Admin below CYBER_C.
 
 ## Pages and sections
 

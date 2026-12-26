@@ -57,7 +57,7 @@ const OAUTH_STATES_FILE = path.join(DATA_DIR, 'oauth_states.json');
 // İlkin verilənlər fayllarını yarat
 function initDataStore() {
   if (!fs.existsSync(USERS_FILE)) {
-    // İlk qeydiyyatdan keçən istifadəçi avtomatik SOC Commander olur.
+    // İlk qeydiyyatdan keçən istifadəçi avtomatik Admin olur; CYBER_C = Baş Admin, CYBERIQ = Admin.
     // Default/sabIt şifrəli admin hesabı yaradılmır.
     fs.writeFileSync(USERS_FILE, '[]', 'utf8');
   }
@@ -749,16 +749,58 @@ async function consumeOAuthState(state) {
   return record;
 }
 
-// Rol siyasəti: CYBERIQ həmişə SOC Commander; heç bir commander yoxdursa, cari istifadəçi commander olur.
+// Rol ierarxiyası: Baş Admin (yalnız CYBER_C) > Admin (CYBERIQ) > SOC Commander (köhnə) > SOC Security Analyst
+const ROLE_TOP_ADMIN = 'Baş Admin';
+const ROLE_ADMIN = 'Admin';
+const ROLE_LEGACY_COMMANDER = 'SOC Commander';
+const ROLE_ANALYST = 'SOC Security Analyst';
+const ADMIN_ROLE_VALUES = [ROLE_TOP_ADMIN, ROLE_ADMIN, ROLE_LEGACY_COMMANDER];
+
+function isAdminRole(role) {
+  return ADMIN_ROLE_VALUES.includes(String(role || ''));
+}
+
+// İstifadəçi adına görə dəyişməz rol: CYBER_C həmişə Baş Admin, CYBERIQ həmişə Admin (heç vaxt ondan üstün deyil).
+function usernameRoleOverride(username) {
+  const u = String(username || '').trim().toUpperCase();
+  if (u === 'CYBER_C') return ROLE_TOP_ADMIN;
+  if (u === 'CYBERIQ') return ROLE_ADMIN;
+  return null;
+}
+
+function normalizeRoleForUsername(username, role) {
+  const override = usernameRoleOverride(username);
+  if (override) return override;
+  // Baş Admin (ən üst) yalnız CYBER_C-dir: başqa hesabda bu rol saxlanıla bilməz.
+  if (role === ROLE_TOP_ADMIN) return ROLE_ADMIN;
+  return role;
+}
+
+function isAdminSession(session) {
+  if (!session) return false;
+  return isAdminRole(normalizeRoleForUsername(session.username, session.role));
+}
+
+// Rol siyasəti: CYBER_C = Baş Admin (ən üst), CYBERIQ = Admin (ondan aşağı).
+// Heç bir admin yoxdursa, cari istifadəçi bootstrap Admin olur (Baş Admin yalnız CYBER_C-dir).
 function applyRolePolicies(users, user) {
-  let changed = false;
   if (!user) return false;
-  if (String(user.username || '').toUpperCase() === 'CYBERIQ' && user.role !== 'SOC Commander') {
-    user.role = 'SOC Commander';
+  let changed = false;
+  const override = usernameRoleOverride(user.username);
+  if (override) {
+    if (user.role !== override) {
+      user.role = override;
+      changed = true;
+    }
+    return changed;
+  }
+  // Baş Admin yalnız CYBER_C ola bilər; başqa hesabda bu rol Admin-ə endirilir.
+  if (user.role === ROLE_TOP_ADMIN) {
+    user.role = ROLE_ADMIN;
     changed = true;
   }
-  if (user.role !== 'SOC Commander' && Array.isArray(users) && !users.some(u => u !== user && u && u.role === 'SOC Commander')) {
-    user.role = 'SOC Commander';
+  if (!isAdminRole(user.role) && Array.isArray(users) && !users.some(u => u && u !== user && isAdminRole(normalizeRoleForUsername(u.username, u.role)))) {
+    user.role = ROLE_ADMIN;
     changed = true;
   }
   return changed;
@@ -812,7 +854,7 @@ async function findOrCreateOAuthUser({ provider, idField, providerId, email, dis
     id: 'usr_' + crypto.randomBytes(8).toString('hex'),
     username: baseName,
     email: normEmail || undefined,
-    role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
+    role: isFirstUser ? ROLE_ADMIN : ROLE_ANALYST,
     authProvider: provider,
     createdAt: new Date().toISOString()
   };
@@ -1393,7 +1435,7 @@ async function handleRequest(req, res) {
     try {
       const cfg = await getProviderConfig();
       const session = bearerToken ? await getSession(bearerToken) : null;
-      const isAdmin = Boolean(session && session.role === 'SOC Commander');
+      const isAdmin = isAdminSession(session);
       return sendJson(res, 200, buildPublicAuthConfig(cfg, req, isAdmin));
     } catch (err) {
       console.error('[auth-config] config xətası:', err.message);
@@ -1405,9 +1447,9 @@ async function handleRequest(req, res) {
   if (pathname === '/api/auth/google-config' && req.method === 'POST') {
     try {
       const session = bearerToken ? await getSession(bearerToken) : null;
-      const isAdmin = Boolean(session && session.role === 'SOC Commander');
+      const isAdmin = isAdminSession(session);
       if (!isAdmin && !isLocalRequest(req)) {
-        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya SOC Commander bu ayarı dəyişə bilər.' });
+        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya Baş Admin / Admin bu ayarı dəyişə bilər.' });
       }
       const body = await parseBody(req);
       const clientId = String(body.googleClientId || '').trim();
@@ -1435,9 +1477,9 @@ async function handleRequest(req, res) {
   if (pathname === '/api/auth/providers-config' && req.method === 'POST') {
     try {
       const session = bearerToken ? await getSession(bearerToken) : null;
-      const isAdmin = Boolean(session && session.role === 'SOC Commander');
+      const isAdmin = isAdminSession(session);
       if (!isAdmin && !isLocalRequest(req)) {
-        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya SOC Commander provayderləri quraşdıra bilər.' });
+        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya Baş Admin / Admin provayderləri quraşdıra bilər.' });
       }
       const body = await parseBody(req);
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -1566,7 +1608,7 @@ async function handleRequest(req, res) {
         username,
         email: email || undefined,
         phone: phone || undefined,
-        role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
+        role: isFirstUser ? ROLE_ADMIN : ROLE_ANALYST,
         authProvider: 'local',
         salt,
         iterations,
@@ -1636,7 +1678,7 @@ async function handleRequest(req, res) {
       }
       global.__agLoginAttempts.delete(attemptKey);
 
-      // Rol siyasəti: CYBERIQ həmişə SOC Commander; commander yoxdursa, daxil olan istifadəçi commander olur
+      // Rol siyasəti: CYBER_C → Baş Admin, CYBERIQ → Admin (heç vaxt Baş Admin deyil)
       if (applyRolePolicies(users, user)) {
         await writeJson(USERS_FILE, users);
       }
@@ -1705,7 +1747,7 @@ async function handleRequest(req, res) {
           username: baseName,
           email,
           googleSub: googleSub || undefined,
-          role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
+          role: isFirstUser ? ROLE_ADMIN : ROLE_ANALYST,
           authProvider: 'google',
           createdAt: new Date().toISOString()
         };
@@ -1738,7 +1780,7 @@ async function handleRequest(req, res) {
       }
       const cfg = await getProviderConfig();
       if (!cfg.appleClientId) {
-        return sendJson(res, 501, { ok: false, error: 'Apple ilə giriş hələ aktiv deyil. SOC Commander provayder quraşdırmasında Apple Service ID əlavə etməlidir.' });
+        return sendJson(res, 501, { ok: false, error: 'Apple ilə giriş hələ aktiv deyil. Baş Admin provayder quraşdırmasında Apple Service ID əlavə etməlidir.' });
       }
       const body = await parseBody(req);
       const idToken = String(body.idToken || body.identityToken || body.credential || '').trim();
@@ -1795,7 +1837,7 @@ async function handleRequest(req, res) {
       }
       const cfg = await getProviderConfig();
       if (!cfg.microsoftClientId) {
-        return sendJson(res, 501, { ok: false, error: 'Microsoft ilə giriş hələ aktiv deyil. SOC Commander provayder quraşdırmasında Microsoft Client ID əlavə etməlidir.' });
+        return sendJson(res, 501, { ok: false, error: 'Microsoft ilə giriş hələ aktiv deyil. Baş Admin provayder quraşdırmasında Microsoft Client ID əlavə etməlidir.' });
       }
       const baseUrl = getRequestBaseUrl(req);
       const redirectUri = cfg.microsoftRedirectUri || (baseUrl + '/api/auth/microsoft/callback');
@@ -1964,7 +2006,7 @@ async function handleRequest(req, res) {
         if (!cfg.twilioAccountSid || !cfg.twilioAuthToken || !cfg.twilioFrom) {
           return sendJson(res, 501, {
             ok: false,
-            error: 'SMS göndərişi hələ aktiv deyil. SOC Commander provayder quraşdırmasında Twilio hesabını əlavə etməlidir. Telefon + şifrə ilə giriş isə dərhal işləyir.'
+            error: 'SMS göndərişi hələ aktiv deyil. Baş Admin provayder quraşdırmasında Twilio hesabını əlavə etməlidir. Telefon + şifrə ilə giriş isə dərhal işləyir.'
           });
         }
         if (!(TEST_HOOKS && process.env.AG_TEST_SMS_OK === '1')) {
@@ -2013,7 +2055,7 @@ async function handleRequest(req, res) {
         } else {
           return sendJson(res, 501, {
             ok: false,
-            error: 'E-poçt OTP göndərişi hələ aktiv deyil. Serverdə SMTP_USER/SMTP_PASS və ya RESEND_API_KEY təyin edilməlidir. E-poçt + şifrə ilə giriş isə dərhal işləyir.'
+            error: 'E-poçt OTP göndərişi hələ aktiv deyil. Baş Admin provayder quraşdırmasında SMTP_USER/SMTP_PASS və ya RESEND_API_KEY təyin etməlidir. E-poçt + şifrə ilə giriş isə dərhal işləyir.'
           });
         }
       }
@@ -2099,7 +2141,7 @@ async function handleRequest(req, res) {
           username: baseName,
           email: rec.kind === 'email' ? key : undefined,
           phone: rec.kind === 'phone' ? key : undefined,
-          role: isFirstUser ? 'SOC Commander' : 'SOC Security Analyst',
+          role: isFirstUser ? ROLE_ADMIN : ROLE_ANALYST,
           authProvider: 'otp',
           createdAt: new Date().toISOString()
         };
@@ -2123,18 +2165,21 @@ async function handleRequest(req, res) {
     const session = await getSession(token);
 
     if (session) {
-      // Rol siyasəti: CYBERIQ və admin yoxdursa cari istifadəçi → SOC Commander
+      // Rol siyasəti: CYBER_C həmişə Baş Admin, CYBERIQ həmişə Admin (onun altında); köhnə sessiyalar da sinxronlanır
       try {
-        if (String(session.username || '').toUpperCase() === 'CYBERIQ' && session.role !== 'SOC Commander') {
-          session.role = 'SOC Commander';
+        const overrideRole = normalizeRoleForUsername(session.username, session.role);
+        if (overrideRole !== session.role) {
+          session.role = overrideRole;
           await saveSession(token, session);
         }
         const users = await readJson(USERS_FILE, []);
-        const idx = users.findIndex(u => u.id === session.userId);
+        const idx = users.findIndex(u => u && session.userId && u.id === session.userId);
         if (idx !== -1) {
           const dbUser = users[idx];
           let changed = applyRolePolicies(users, dbUser);
           let sessionChanged = false;
+          const normalizedDbRole = normalizeRoleForUsername(dbUser.username, dbUser.role);
+          if (dbUser.role !== normalizedDbRole) { dbUser.role = normalizedDbRole; changed = true; }
           if (dbUser.role !== session.role) { session.role = dbUser.role; sessionChanged = true; }
           if (dbUser.username !== session.username) { session.username = dbUser.username; sessionChanged = true; }
           if (dbUser.email !== session.email) { session.email = dbUser.email || null; sessionChanged = true; }
@@ -2146,7 +2191,7 @@ async function handleRequest(req, res) {
       } catch (err) {
         console.error('[auth-me] sinxronizasiya xətası:', err.message);
       }
-      return sendJson(res, 200, { ok: true, user: session });
+      return sendJson(res, 200, { ok: true, user: { ...session, role: normalizeRoleForUsername(session.username, session.role) } });
     }
     return sendJson(res, 401, { ok: false, error: 'Aktiv sessiya tapılmadı.' });
   }
