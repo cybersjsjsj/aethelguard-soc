@@ -322,13 +322,26 @@ function getBlobStore() {
   }
 }
 
+// Blob oxuma: əvvəl strong consistency (dəqiq oxuma), kontekst dəstəkləmirsə eventual
+async function blobGetJson(store, key) {
+  try {
+    return await store.get(key, { type: 'json', consistency: 'strong' });
+  } catch (err) {
+    const msg = String(err && err.message || '');
+    if (/strong consistency|uncachedEdgeURL/i.test(msg)) {
+      return await store.get(key, { type: 'json' });
+    }
+    throw err;
+  }
+}
+
 // JSON oxuma/yazma: Blobs varsa orada, yoxsa yerli faylda
 async function readJson(file, fallback = []) {
   const key = path.basename(file);
   const store = getBlobStore();
   if (store) {
     try {
-      const value = await store.get(key, { type: 'json' });
+      const value = await blobGetJson(store, key);
       if (value !== null && value !== undefined) return value;
     } catch (err) {
       console.error('[storage] Blob oxunmadı:', key, err.message);
