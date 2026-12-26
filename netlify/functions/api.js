@@ -15,7 +15,8 @@ try {
     const src = path.join(SRC_DATA, f);
     const dst = path.join(TMP_DATA, f);
     try {
-      if (fs.statSync(src).isFile() && !fs.existsSync(dst)) fs.copyFileSync(src, dst);
+      // auth_config.json is deploy-time config, not user data — always refresh it.
+      if (fs.statSync(src).isFile() && (f === 'auth_config.json' || !fs.existsSync(dst))) fs.copyFileSync(src, dst);
     } catch (_) {}
   }
 } catch (_) {}

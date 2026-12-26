@@ -96,7 +96,7 @@ initDataStore();
 // Sessiyaların yaddaşda saxlanması (Token -> UserInfo, 24 saat TTL)
 const activeSessions = new Map();
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_GOOGLE_CLIENT_ID = '638677529253-vfvjit9gqdpia9lnrb2kpnkqeahs4nne.apps.googleusercontent.com';
+const DEFAULT_GOOGLE_CLIENT_ID = '63330815358-a642th599a4g6v1ks8emjd38fljna455.apps.googleusercontent.com';
 let runtimeGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
 try {
   if (!runtimeGoogleClientId && fs.existsSync(AUTH_CONFIG_FILE)) {
