@@ -14,7 +14,7 @@
   <meta property="og:title" content="AETHELGUARD // Rəsul Rəhimov">
   <meta property="og:description" content="Rəsul Rəhimov tərəfindən yaradılmış AethelGuard kibertəhlükəsizlik platforması: CISA KEV, 3D təhdid qlobusu, 12 SOC/OSINT aləti.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://aethelguards.netlify.app/">
+  <meta property="og:url" content="https://rahimov.xyz/">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="keywords" content="AethelGuard, Rəsul Rəhimov, Rasul Rahimov, Murad Osmanov, Ulvi Ahadov, Pentester, Contributor, cybersecurity, SOC, CISA KEV, SOC Level 1, Baku, Azerbaijan, CyberIQ">
   <meta property="og:site_name" content="AethelGuard">
@@ -29,13 +29,13 @@
     "@graph": [
       {
         "@type": "Person",
-        "@id": "https://aethelguards.netlify.app/#resul-rehimov",
+        "@id": "https://rahimov.xyz/#resul-rehimov",
         "name": "Rəsul Rəhimov",
         "alternateName": ["Rasul Rahimov", "Resul Rehimov", "Rasul Rehimov"],
         "description": "Rəsul Rəhimov (Rasul Rahimov) is a cybersecurity student based in Baku, Azerbaijan, and the founder, creator and owner of the AethelGuard cybersecurity platform. He studies at CyberIQ Academy and practises on TryHackMe, OverTheWire and Hack The Box.",
         "jobTitle": "Cybersecurity Student & Founder of AethelGuard",
-        "url": "https://aethelguardcs.com",
-        "mainEntityOfPage": "https://aethelguards.netlify.app/#founder",
+        "url": "https://rahimov.xyz",
+        "mainEntityOfPage": "https://rahimov.xyz/#founder",
         "sameAs": ["https://www.linkedin.com/in/resul-rehimov-84263442a"],
         "address": { "@type": "PostalAddress", "addressLocality": "Baku", "addressCountry": "AZ" },
         "knowsLanguage": ["az", "tr", "en", "ru"],
@@ -44,10 +44,10 @@
       },
       {
         "@type": "Organization",
-        "@id": "https://aethelguards.netlify.app/#aethelguard",
+        "@id": "https://rahimov.xyz/#aethelguard",
         "name": "AethelGuard",
-        "url": "https://aethelguardcs.com",
-        "founder": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
+        "url": "https://rahimov.xyz",
+        "founder": { "@id": "https://rahimov.xyz/#resul-rehimov" },
         "member": [
           {
             "@type": "Person",
@@ -62,35 +62,35 @@
             "sameAs": ["https://www.linkedin.com/in/uahadov/"]
           }
         ],
-        "sameAs": ["https://aethelguards.netlify.app/"]
+        "sameAs": ["https://rahimov.xyz/"]
       },
       {
         "@type": "WebSite",
-        "@id": "https://aethelguards.netlify.app/#website",
+        "@id": "https://rahimov.xyz/#website",
         "name": "AethelGuard",
-        "url": "https://aethelguards.netlify.app/",
+        "url": "https://rahimov.xyz/",
         "inLanguage": ["az", "tr", "en", "ru"],
-        "author": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
-        "creator": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
-        "publisher": { "@id": "https://aethelguards.netlify.app/#aethelguard" }
+        "author": { "@id": "https://rahimov.xyz/#resul-rehimov" },
+        "creator": { "@id": "https://rahimov.xyz/#resul-rehimov" },
+        "publisher": { "@id": "https://rahimov.xyz/#aethelguard" }
       },
       {
         "@type": "ProfilePage",
-        "@id": "https://aethelguards.netlify.app/#founder",
-        "url": "https://aethelguards.netlify.app/#founder",
+        "@id": "https://rahimov.xyz/#founder",
+        "url": "https://rahimov.xyz/#founder",
         "name": "Rəsul Rəhimov — Founder of AethelGuard",
-        "mainEntity": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
-        "isPartOf": { "@id": "https://aethelguards.netlify.app/#website" }
+        "mainEntity": { "@id": "https://rahimov.xyz/#resul-rehimov" },
+        "isPartOf": { "@id": "https://rahimov.xyz/#website" }
       },
       {
         "@type": "SoftwareApplication",
-        "@id": "https://aethelguards.netlify.app/#app",
+        "@id": "https://rahimov.xyz/#app",
         "name": "AethelGuard SOC",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Web",
-        "url": "https://aethelguards.netlify.app/",
-        "author": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
-        "creator": { "@id": "https://aethelguards.netlify.app/#resul-rehimov" },
+        "url": "https://rahimov.xyz/",
+        "author": { "@id": "https://rahimov.xyz/#resul-rehimov" },
+        "creator": { "@id": "https://rahimov.xyz/#resul-rehimov" },
         "inLanguage": ["az", "tr", "en", "ru"],
         "featureList": [
           "CISA KEV known exploited vulnerabilities intelligence",
@@ -2094,6 +2094,8 @@
     }
     .founder-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .founder-links a { text-decoration: none; }
+    .founder-chip-link { text-decoration: none; transition: var(--transition-smooth); cursor: pointer; }
+    .founder-chip-link:hover { border-color: var(--neon-cyan); color: #F4F7FB; background: rgba(103,232,249,.08); box-shadow: 0 0 14px rgba(103,232,249,.14); }
     .founder-bio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
     .founder-bio-card {
       padding: 22px 22px 20px; border: 1px solid var(--border-hairline); border-radius: 12px;
@@ -2687,8 +2689,8 @@
           <label><span data-i18n="auth_setup_ms_id">Microsoft Client ID</span><input class="lux-input" id="cfgMsClientId" autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></label>
           <label><span data-i18n="auth_setup_apple_id">Apple Service ID</span><input class="lux-input" id="cfgAppleClientId" autocomplete="off" spellcheck="false" placeholder="az.aethelguard.web"></label>
           <label><span data-i18n="auth_setup_ms_tenant">Microsoft Tenant</span><input class="lux-input" id="cfgMsTenant" autocomplete="off" spellcheck="false" placeholder="common"></label>
-          <label><span data-i18n="auth_setup_apple_redirect">Apple Redirect URI</span><input class="lux-input" id="cfgAppleRedirect" autocomplete="off" spellcheck="false" placeholder="https://aethelguards.netlify.app/"></label>
-          <label><span data-i18n="auth_setup_ms_redirect">Microsoft Redirect URI</span><input class="lux-input" id="cfgMsRedirect" autocomplete="off" spellcheck="false" placeholder="https://aethelguards.netlify.app/api/auth/microsoft/callback"></label>
+          <label><span data-i18n="auth_setup_apple_redirect">Apple Redirect URI</span><input class="lux-input" id="cfgAppleRedirect" autocomplete="off" spellcheck="false" placeholder="https://rahimov.xyz/"></label>
+          <label><span data-i18n="auth_setup_ms_redirect">Microsoft Redirect URI</span><input class="lux-input" id="cfgMsRedirect" autocomplete="off" spellcheck="false" placeholder="https://rahimov.xyz/api/auth/microsoft/callback"></label>
           <label><span data-i18n="auth_setup_ms_secret">Microsoft Client Secret</span><input class="lux-input" id="cfgMsSecret" type="password" autocomplete="new-password" spellcheck="false" placeholder="•••••••• (dəyişmək üçün daxil edin)"></label>
           <label><span data-i18n="auth_setup_twilio_sid">Twilio Account SID</span><input class="lux-input" id="cfgTwilioSid" autocomplete="off" spellcheck="false" placeholder="AC..."></label>
           <label><span data-i18n="auth_setup_twilio_token">Twilio Auth Token</span><input class="lux-input" id="cfgTwilioToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="•••••••• (dəyişmək üçün daxil edin)"></label>
@@ -3053,11 +3055,11 @@
               <span class="founder-chip">📍 <span data-i18n="founder_location">Bakı, Azərbaycan</span></span>
               <span class="founder-chip">🎓 CyberIQ Academy</span>
               <span class="founder-chip">🛡️ TryHackMe · SOC Level 1</span>
-              <span class="founder-chip">🌐 aethelguardcs.com</span>
+              <a class="founder-chip founder-chip-link" href="https://rahimov.xyz/" target="_blank" rel="noopener noreferrer" aria-label="AethelGuard saytı — rahimov.xyz">🌐 rahimov.xyz</a>
             </div>
             <div class="founder-links">
               <a class="lux-btn lux-btn-sm" href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer" data-i18n="founder_linkedin">LinkedIn profili ↗</a>
-              <a class="lux-btn lux-btn-outline lux-btn-sm" href="https://aethelguardcs.com" target="_blank" rel="noopener noreferrer">aethelguardcs.com ↗</a>
+              <a class="lux-btn lux-btn-outline lux-btn-sm" href="https://rahimov.xyz" target="_blank" rel="noopener noreferrer">rahimov.xyz ↗</a>
             </div>
           </div>
         </div>
@@ -3073,7 +3075,7 @@
           </article>
           <article class="founder-bio-card">
             <h3 data-i18n="founder_projects_title">Aktiv Layihələr</h3>
-            <p data-i18n="founder_projects_text">Özünün AethelGuard (aethelguardcs.com) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.</p>
+            <p data-i18n="founder_projects_text">Özünün AethelGuard (rahimov.xyz) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.</p>
           </article>
         </div>
 
@@ -3736,7 +3738,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         <div class="terminal-body" id="termBody">
           <div class="term-line gold">════════════════════════════════════════════════════════════════</div>
           <div class="term-line gold"> AETHELGUARD SOVEREIGN CYBER DEFENSE OS v6.0 [LUXURY EDITION]</div>
-          <div class="term-line green"> Founder &amp; Creator: Rəsul Rəhimov · https://aethelguardcs.com</div>
+          <div class="term-line green"> Founder &amp; Creator: Rəsul Rəhimov · https://rahimov.xyz</div>
           <div class="term-line gold"> Kiber Müdafiə Mərkəzi Konsoluna xoş gəlmisiniz.</div>
           <div class="term-line gold">════════════════════════════════════════════════════════════════</div>
           <div class="term-line dim" data-i18n="term_welcome_tip">Məsləhət: Əvvəlki əmrlər üçün ↑/↓ oxlarından, tamamlama üçün Tab düyməsindən istifadə edin.</div>
@@ -4246,7 +4248,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_title: "Praktika & Alətlər",
         founder_practice_text: "TryHackMe (xüsusilə SOC Level 1), OverTheWire Bandit və Hack The Box üzərində praktiki laboratoriyalar edir. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra və Nginx kimi alətlərlə işləyir.",
         founder_projects_title: "Aktiv Layihələr",
-        founder_projects_text: "Özünün AethelGuard (aethelguardcs.com) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.",
+        founder_projects_text: "Özünün AethelGuard (rahimov.xyz) kibertəhlükəsizlik layihəsini və veb interfeyslərini qurur, həmçinin Cloudflare DNS tənzimləmələri üzərində işləyir. Bundan əlavə, müxtəlif kiberpank üslublu veb prototiplər (məsələn, AURA musiqi pleyeri və SOC dashboard) hazırlayıb.",
         team_title: "Komanda",
         team_lead: "AethelGuard komandası: penetrasiya testləri, təhlükəsizlik tədqiqatları və töhfələr.",
         team_role_pentester: "Pentester",
@@ -4530,7 +4532,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_title: "Uygulama & Araçlar",
         founder_practice_text: "TryHackMe (özellikle SOC Level 1), OverTheWire Bandit ve Hack The Box üzerinde uygulamalı laboratuvarlar yapıyor. Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra ve Nginx gibi araçlarla çalışıyor.",
         founder_projects_title: "Aktif Projeler",
-        founder_projects_text: "Kendi AethelGuard (aethelguardcs.com) siber güvenlik projesini ve web arayüzlerini geliştiriyor, ayrıca Cloudflare DNS ayarları üzerinde çalışıyor. Bunun yanı sıra, çeşitli cyberpunk tarzı web prototipleri (örneğin, AURA müzik çalar ve SOC dashboard) hazırladı.",
+        founder_projects_text: "Kendi AethelGuard (rahimov.xyz) siber güvenlik projesini ve web arayüzlerini geliştiriyor, ayrıca Cloudflare DNS ayarları üzerinde çalışıyor. Bunun yanı sıra, çeşitli cyberpunk tarzı web prototipleri (örneğin, AURA müzik çalar ve SOC dashboard) hazırladı.",
         team_title: "Ekip",
         team_lead: "AethelGuard ekibi: sızma testleri, güvenlik araştırmaları ve katkılar.",
         team_role_pentester: "Pentester",
@@ -4814,7 +4816,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_title: "Practice & Tools",
         founder_practice_text: "He completes hands-on labs on TryHackMe (especially SOC Level 1), OverTheWire Bandit and Hack The Box, and works with Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra and Nginx.",
         founder_projects_title: "Active Projects",
-        founder_projects_text: "He builds his own AethelGuard (aethelguardcs.com) cybersecurity project and web interfaces, and works on Cloudflare DNS configurations. He has also built several cyberpunk-style web prototypes, such as the AURA music player and a SOC dashboard.",
+        founder_projects_text: "He builds his own AethelGuard (rahimov.xyz) cybersecurity project and web interfaces, and works on Cloudflare DNS configurations. He has also built several cyberpunk-style web prototypes, such as the AURA music player and a SOC dashboard.",
         team_title: "Team",
         team_lead: "The AethelGuard team: penetration testing, security research and contributions.",
         team_role_pentester: "Pentester",
@@ -5098,7 +5100,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         founder_practice_title: "Практика и инструменты",
         founder_practice_text: "Он выполняет практические лаборатории на TryHackMe (особенно SOC Level 1), OverTheWire Bandit и Hack The Box, работает с Wazuh, Splunk, Nmap, Wireshark, Burp Suite, ffuf, Hydra и Nginx.",
         founder_projects_title: "Активные проекты",
-        founder_projects_text: "Он развивает собственный проект по кибербезопасности AethelGuard (aethelguardcs.com) и веб-интерфейсы, а также работает с настройками Cloudflare DNS. Кроме того, он создал несколько веб-прототипов в киберпанк-стиле, например музыкальный плеер AURA и SOC dashboard.",
+        founder_projects_text: "Он развивает собственный проект по кибербезопасности AethelGuard (rahimov.xyz) и веб-интерфейсы, а также работает с настройками Cloudflare DNS. Кроме того, он создал несколько веб-прототипов в киберпанк-стиле, например музыкальный плеер AURA и SOC dashboard.",
         team_title: "Команда",
         team_lead: "Команда AethelGuard: пентесты, исследования безопасности и вклад.",
         team_role_pentester: "Пентестер",
@@ -7713,7 +7715,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     async function exportSocReport() {
       const report = {
-        meta: { system: 'AethelGuard Sovereign OS v6.0', founder: 'Rəsul Rəhimov (Rasul Rahimov)', website: 'https://aethelguardcs.com', linkedin: 'https://www.linkedin.com/in/resul-rehimov-84263442a', timestamp: new Date().toISOString(), role: window.agUserRole || 'GUEST', user: window.agUser || 'GUEST' },
+        meta: { system: 'AethelGuard Sovereign OS v6.0', founder: 'Rəsul Rəhimov (Rasul Rahimov)', website: 'https://rahimov.xyz', linkedin: 'https://www.linkedin.com/in/resul-rehimov-84263442a', timestamp: new Date().toISOString(), role: window.agUserRole || 'GUEST', user: window.agUser || 'GUEST' },
         cisaKev: { totalCount: kevAllData ? kevAllData.count : kevList.length, lastCve: kevList[0]?.cveID || 'N/A' },
         localIncidents: getLocalIncidents().length,
         terminalHistory: termHistory.slice(-50)

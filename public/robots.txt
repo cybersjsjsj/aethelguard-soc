@@ -1,4 +1,4 @@
-# AethelGuard — https://aethelguards.netlify.app/
+# AethelGuard — https://rahimov.xyz/
 # All search and AI crawlers are welcome to read the public pages.
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -21,4 +21,4 @@ Allow: /
 Disallow: /api/
 Disallow: /.netlify/
 
-Sitemap: https://aethelguards.netlify.app/sitemap.xml
+Sitemap: https://rahimov.xyz/sitemap.xml
