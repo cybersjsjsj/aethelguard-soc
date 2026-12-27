@@ -298,12 +298,13 @@ function isValidRedirectUri(raw, { requireMsCallback = false } = {}) {
   return true;
 }
 
-function buildPublicAuthConfig(cfg, req, isAdmin) {
+function buildPublicAuthConfig(cfg, req, isAdmin, session) {
   const origin = getRequestOriginForConfig(req);
   const appleRedirect = cfg.appleRedirectUri || (origin ? origin + '/' : '');
   const msRedirect = cfg.microsoftRedirectUri || (origin ? origin + '/api/auth/microsoft/callback' : '');
   return {
     ok: true,
+    canOpenAdminPanel: Boolean(isAdmin && session && isAdminPanelUser(session.username)),
     googleEnabled: Boolean(cfg.googleClientId),
     googleClientId: cfg.googleClientId || null,
     appleEnabled: Boolean(cfg.appleClientId),
@@ -755,6 +756,14 @@ const ROLE_ADMIN = 'Admin';
 const ROLE_LEGACY_COMMANDER = 'SOC Commander';
 const ROLE_ANALYST = 'SOC Security Analyst';
 const ADMIN_ROLE_VALUES = [ROLE_TOP_ADMIN, ROLE_ADMIN, ROLE_LEGACY_COMMANDER];
+
+// Admin paneli (provider quraşdırma paneli və /admin giriş yolu) yalnız bu iki hesabla açılabilir: CYBER_C (Baş Admin) və CYBERIQ (Admin). Başqa heç kim.
+const ADMIN_PANEL_USERNAMES = ['CYBER_C', 'CYBERIQ'];
+
+function isAdminPanelUser(username) {
+  const u = String(username || '').trim().toUpperCase();
+  return ADMIN_PANEL_USERNAMES.includes(u);
+}
 
 function isAdminRole(role) {
   return ADMIN_ROLE_VALUES.includes(String(role || ''));
@@ -1436,7 +1445,7 @@ async function handleRequest(req, res) {
       const cfg = await getProviderConfig();
       const session = bearerToken ? await getSession(bearerToken) : null;
       const isAdmin = isAdminSession(session);
-      return sendJson(res, 200, buildPublicAuthConfig(cfg, req, isAdmin));
+      return sendJson(res, 200, buildPublicAuthConfig(cfg, req, isAdmin, session));
     } catch (err) {
       console.error('[auth-config] config xətası:', err.message);
       return sendJson(res, 500, { ok: false, error: 'Auth konfiqurasiyası oxunmadı.' });
@@ -1448,8 +1457,9 @@ async function handleRequest(req, res) {
     try {
       const session = bearerToken ? await getSession(bearerToken) : null;
       const isAdmin = isAdminSession(session);
-      if (!isAdmin && !isLocalRequest(req)) {
-        return sendJson(res, 403, { ok: false, error: 'Yalnız localhost və ya Baş Admin / Admin bu ayarı dəyişə bilər.' });
+      const canConfigure = isAdmin && isAdminPanelUser(session ? session.username : null);
+      if (!canConfigure && !isLocalRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: 'Yalnız CYBER_C və CYBERIQ bu ayarı dəyişə bilər.' });
       }
       const body = await parseBody(req);
       const clientId = String(body.googleClientId || '').trim();
@@ -2196,6 +2206,24 @@ async function handleRequest(req, res) {
     return sendJson(res, 401, { ok: false, error: 'Aktiv sessiya tapılmadı.' });
   }
 
+  // Admin giriş yolu (/admin): yalnız CYBER_C və CYBERIQ admin panelini aça bilər.
+  if (pathname === '/api/auth/admin-entry' && req.method === 'POST') {
+    try {
+      const session = bearerToken ? await getSession(bearerToken) : null;
+      if (!session) {
+        return sendJson(res, 401, { ok: false, allowed: false, error: 'Aktiv sessiya tapılmadı.' });
+      }
+      const role = normalizeRoleForUsername(session.username, session.role);
+      const allowed = isAdminPanelUser(session.username) && isAdminRole(role);
+      if (allowed) {
+        return sendJson(res, 200, { ok: true, allowed: true, user: { username: session.username, role } });
+      }
+      return sendJson(res, 403, { ok: false, allowed: false, error: 'Admin paneli yalnız CYBER_C və CYBERIQ hesabı ilə açılabilir.' });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, allowed: false, error: 'Admin giriş yoxlanılması zamanı xəta: ' + err.message });
+    }
+  }
+
   if (pathname === '/api/auth/logout' && req.method === 'POST') {
     const authHeader = req.headers['authorization'] || '';
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
@@ -2714,6 +2742,20 @@ async function handleRequest(req, res) {
   const pathSegments = lowerRel.split('/');
 
   // Həssas fayllara və qovluqlara girişi blokla (data/, netlify/, server.js, konfiq, gizli fayllar)
+  // /admin — SPA entry: admin paneli (provider quraşdırması) açılır; yalnız icazəli istifadəçilər aça bilər (frontend-də səsələnir).
+  if (decodedPath === '/admin' || decodedPath === '/admin/') {
+    const adminHtml = path.resolve(ROOT_DIR, 'index.html');
+    if (fs.existsSync(adminHtml)) {
+      try {
+        const stream = fs.createReadStream(adminHtml);
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache, no-store, must-revalidate' });
+        stream.pipe(res);
+        stream.on('error', () => {});
+      } catch (_) {}
+      return;
+    }
+  }
+
   const blockedPrefixes = ['data/', 'parts/', 'netlify/', 'public/', 'netlify.toml', '.'];
   const blockedSegments = new Set(['data', 'netlify', '.git', 'node_modules']);
   const blockedFiles = new Set(['server.js', 'package.json', 'package-lock.json', 'netlify.toml', 'assemble.py', 'make_builder.py', 'start.bat', 'start.ps1', 'readme.md']);

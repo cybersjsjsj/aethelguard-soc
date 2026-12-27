@@ -4318,7 +4318,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_saving: "Yadda saxlanılır...",
         auth_setup_saved: "Provayder quraşdırması yadda saxlanıldı.",
         auth_provider_not_configured: "{provider} ilə giriş hələ aktiv deyil. Baş Admin provayder quraşdırmasında açarı əlavə etməlidir.",
-        auth_provider_starting: "Provayderə qoşulur...",
+        admin_entry_login: "Admin paneli yalnız CYBER_C və CYBERIQ hesabı ilə açılabilir. Dəxil olun.",
+        admin_entry_denied: "Rədd edildi: admin paneli yalnız CYBER_C və CYBERIQ üçün.",
+        admin_entry_opened: "Admin paneli açıldı.",        auth_provider_starting: "Provayderə qoşulur...",
         auth_provider_waiting: "Microsoft pəncərəsində girişi tamamlayın...",
         auth_provider_exchanging: "Giriş təsdiqlənir...",
         auth_provider_popup_blocked: "Pop-up pəncərəsi bloklandı. Brauzerdə pop-up icazəsi verin və yenidən cəhd edin.",
@@ -4600,7 +4602,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_saving: "Kaydediliyor...",
         auth_setup_saved: "Sağlayıcı yapılandırması kaydedildi.",
         auth_provider_not_configured: "{provider} ile giriş henüz etkin değil. Baş Admin sağlayıcı yapılandırmasında anahtarı eklemelidir.",
-        auth_provider_starting: "Sağlayıcıya bağlanılıyor...",
+        admin_entry_login: "Admin paneli yalnız CYBER_C və CYBERIQ hesabı ilə açılır. Giriş yapın.",
+        admin_entry_denied: "Reddedildi: admin paneli yalnız CYBER_C və CYBERIQ üçün.",
+        admin_entry_opened: "Admin paneli açıldı.",        auth_provider_starting: "Sağlayıcıya bağlanılıyor...",
         auth_provider_waiting: "Microsoft penceresinde girişi tamamlayın...",
         auth_provider_exchanging: "Giriş doğrulanıyor...",
         auth_provider_popup_blocked: "Açılır pencere engellendi. Tarayıcıda açılır pencerelere izin verip tekrar deneyin.",
@@ -4882,7 +4886,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_saving: "Saving...",
         auth_setup_saved: "Provider configuration saved.",
         auth_provider_not_configured: "{provider} sign-in is not active yet. A Baş Admin (Head Admin) must add its key in provider setup.",
-        auth_provider_starting: "Connecting to provider...",
+        admin_entry_login: "Admin panel can only be opened with a CYBER_C or CYBERIQ account. Sign in.",
+        admin_entry_denied: "Denied: admin panel is only for CYBER_C and CYBERIQ.",
+        admin_entry_opened: "Admin panel opened.",        auth_provider_starting: "Connecting to provider...",
         auth_provider_waiting: "Complete sign-in in the Microsoft window...",
         auth_provider_exchanging: "Verifying sign-in...",
         auth_provider_popup_blocked: "The pop-up window was blocked. Allow pop-ups in your browser and try again.",
@@ -5164,7 +5170,9 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_saving: "Сохранение...",
         auth_setup_saved: "Настройки провайдеров сохранены.",
         auth_provider_not_configured: "Вход через {provider} пока не активен. Baş Admin (главный администратор) должен добавить ключ в настройках провайдеров.",
-        auth_provider_starting: "Подключение к провайдеру...",
+        admin_entry_login: "Панель администратора открывается только аккаунтами CYBER_C или CYBERIQ. Войдите.",
+        admin_entry_denied: "В доступе отказано: панель администратора только для CYBER_C и CYBERIQ.",
+        admin_entry_opened: "Панель администратора открыта.",        auth_provider_starting: "Подключение к провайдеру...",
         auth_provider_waiting: "Завершите вход в окне Microsoft...",
         auth_provider_exchanging: "Проверка входа...",
         auth_provider_popup_blocked: "Всплывающее окно заблокировано. Разрешите всплывающие окна в браузере и повторите попытку.",
@@ -8049,6 +8057,47 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       return agRoleLabel(window.agUserRole);
     }
 
+    function agIsAdminPanelUser(username) {
+      const u = String(username || '').trim().toUpperCase();
+      return u === 'CYBER_C' || u === 'CYBERIQ';
+    }
+
+    function agIsAdminEntryPath() {
+      const p = String(window.location.pathname || '/').replace(/\/+$/, '/');
+      if (p === '/admin' || p === '/admin/') return true;
+      const h = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+      return h === 'admin' || h === '/admin';
+    }
+
+    let agAdminPending = agIsAdminEntryPath();
+
+    async function tryOpenAdminPanel() {
+      if (!agAdminPending) return;
+      const tok = getAgStoredToken();
+      if (!tok || !window.agAuthenticated || !window.agUser) {
+        openAuthGate();
+        try { document.getElementById('authMsg').textContent = agT('admin_entry_login'); document.getElementById('authMsg').style.color = 'var(--accent-gold)'; } catch (_) {}
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/admin-entry', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(7000) });
+        const json = await res.json();
+        if (json.ok && json.allowed && json.user) {
+          try { await initAuthProviders(); } catch (_) {}
+          openAuthGate();
+          revealProviderSetup();
+          agAuthMsg(agT('admin_entry_opened'), 'var(--accent-gold)');
+        } else {
+          // icazesi olmayan istifadeci cixishidan sonra da qonaq ucun ipucu gosterilmelidir
+          openAuthGate();
+          agAuthMsg('[XƏTA] ' + sanitizeControlChars((json && json.error) || agT('admin_entry_denied')), '#F29AA2');
+        }
+      } catch (_) {
+        openAuthGate();
+        try { document.getElementById('authMsg').textContent = agT('admin_entry_login'); } catch (_) {}
+      }
+    }
+
     function agRefreshRoleUI() {
       const hudUserEl = document.getElementById('hudUser');
       if (!hudUserEl) return;
@@ -8117,10 +8166,14 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       updateAuthUI(null, false);
     }
     restoreAuthSession();
+    restoreAuthSession().then(() => { tryOpenAdminPanel(); });
 
     const openAuthGate = () => {
       if (authLogoutBtn) authLogoutBtn.style.display = localStorage.getItem('ag_token') ? 'inline-flex' : 'none';
       document.getElementById('authMsg').textContent = '';
+      if (agAdminPending && !window.agAuthenticated) {
+        try { document.getElementById('authMsg').textContent = agT('admin_entry_login'); document.getElementById('authMsg').style.color = 'var(--accent-gold)'; } catch (_) {}
+      }
       authGate.classList.add('open');
     };
     const closeAuthGate = () => { authGate.classList.remove('open'); };
@@ -8139,7 +8192,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       // Admin sessiyası bitdikdə provayder quraşdırma paneli dərhal gizlədilir və konfiqurasiya yenilənir
       try { agProviderConfig.canConfigureProviders = false; applyProviderConfigState(agProviderConfig); } catch (_) {}
       try { initAuthProviders(); } catch (_) {}
-      closeAuthGate();
+      if (agAdminPending) openAuthGate(); else closeAuthGate();
       showToast('[✓] Sessiya təhlükəsiz şəkildə bağlandı');
     });
 
@@ -8199,7 +8252,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
       showToast('[✓] Xoş gəldiniz, ' + window.agUser);
       playLuxuryChime(1200, 0.15);
       // Admin sessiyası yarananda provayder quraşdırma paneli görünməlidir
-      window.setTimeout(() => { try { initAuthProviders(); } catch (_) {} try { syncAuthRole(); } catch (_) {} }, 0);
+      window.setTimeout(() => { try { initAuthProviders(); } catch (_) {} try { syncAuthRole(); } catch (_) {} try { tryOpenAdminPanel(); } catch (_) {} }, 0);
     }
 
     document.getElementById('sendOtpBtn')?.addEventListener('click', async () => {
