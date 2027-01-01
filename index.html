@@ -4330,6 +4330,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "QURAŞDIRMANI YADDA SAXLA",
         auth_setup_saving: "Yadda saxlanılır...",
         auth_setup_saved: "Provayder quraşdırması yadda saxlanıldı.",
+
+        auth_privacy_note: "🔒 Şifrəniz PBKDF2-SHA512 ilə heşlənir və heç vaxt açıq saxlanılmır. Sessiya tokeni yalnız bu brauzerdə saxlanılır. Qonaq rejimində hesab yaradılmır.",
         auth_provider_not_configured: "{provider} ilə giriş hələ aktiv deyil. Baş Admin provayder quraşdırmasında açarı əlavə etməlidir.",
         admin_entry_login: "Admin paneli yalnız CYBER_C və CYBERIQ hesabı ilə açılabilir. Dəxil olun.",
         admin_entry_denied: "Rədd edildi: admin paneli yalnız CYBER_C və CYBERIQ üçün.",
@@ -4614,6 +4616,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "YAPILANDIRMAYI KAYDET",
         auth_setup_saving: "Kaydediliyor...",
         auth_setup_saved: "Sağlayıcı yapılandırması kaydedildi.",
+
+        auth_privacy_note: "🔒 Şifreniz PBKDF2-SHA512 ile hash'lenir ve asla açık saklanmaz. Oturum belirteci yalnızca bu tarayıcıda saklanır. Misafir modunda hesap oluşturulmaz.",
         auth_provider_not_configured: "{provider} ile giriş henüz etkin değil. Baş Admin sağlayıcı yapılandırmasında anahtarı eklemelidir.",
         admin_entry_login: "Admin paneli yalnız CYBER_C və CYBERIQ hesabı ilə açılır. Giriş yapın.",
         admin_entry_denied: "Reddedildi: admin paneli yalnız CYBER_C və CYBERIQ üçün.",
@@ -4898,6 +4902,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "SAVE CONFIGURATION",
         auth_setup_saving: "Saving...",
         auth_setup_saved: "Provider configuration saved.",
+
+        auth_privacy_note: "🔒 Your password is hashed with PBKDF2-SHA512 and never stored in plain text. The session token is kept only in this browser. No account is created in guest mode.",
         auth_provider_not_configured: "{provider} sign-in is not active yet. A Baş Admin (Head Admin) must add its key in provider setup.",
         admin_entry_login: "Admin panel can only be opened with a CYBER_C or CYBERIQ account. Sign in.",
         admin_entry_denied: "Denied: admin panel is only for CYBER_C and CYBERIQ.",
@@ -5182,6 +5188,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
         auth_setup_save: "СОХРАНИТЬ НАСТРОЙКИ",
         auth_setup_saving: "Сохранение...",
         auth_setup_saved: "Настройки провайдеров сохранены.",
+
+        auth_privacy_note: "🔒 Ваш пароль хэшируется PBKDF2-SHA512 и никогда не хранится в открытом виде. Токен сессии сохраняется только в этом браузере. В режиме гостя учётная запись не создаётся.",
         auth_provider_not_configured: "Вход через {provider} пока не активен. Baş Admin (главный администратор) должен добавить ключ в настройках провайдеров.",
         admin_entry_login: "Панель администратора открывается только аккаунтами CYBER_C или CYBERIQ. Войдите.",
         admin_entry_denied: "В доступе отказано: панель администратора только для CYBER_C и CYBERIQ.",
@@ -9439,7 +9447,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
   if(!THREE){ canvas.style.display='none'; return; }
 
   var W=0,H=0, renderer, scene, camera, figGroup, textGroup, platform, rail, crate, hoverTarget;
-  var progress=0, mouse={x:0,y:0}, time=0, isMobile=window.innerWidth<768;
+  var progress=0, targetProgress=0, mouse={x:0,y:0}, time=0, breathing=0, lastFrame=0, isMobile=window.innerWidth<768;
   var C_BLACK=0x0a0a0f, C_HOOD=0x040407, C_VISOR=0x00e6a8, C_GOLD=0xffd466, C_CYAN=0x00cfff, C_BG=0x020305, C_DARK=0x05060a;
 
   function init(){
@@ -9464,7 +9472,7 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     var ovl=document.createElement('div');
     ovl.id='agHeroOverlay';
-    ovl.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;';
+    ovl.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;';
     document.body.insertAdjacentElement('afterbegin', ovl);
     buildOverlays(ovl);
 
@@ -9616,17 +9624,17 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
   function buildOverlays(ovl){
     var cta=document.createElement('div');
     cta.id='agHeroCta';
-    cta.style.cssText='position:relative;pointer-events:auto;text-align:center;color:#fff;font-family:"JetBrains Mono",monospace;opacity:1;transition:opacity .6s ease,transform .6s ease;';
+    cta.style.cssText='position:relative;pointer-events:none;text-align:center;color:#fff;font-family:"JetBrains Mono",monospace;opacity:1;transition:opacity .6s ease,transform .6s ease;';
     cta.innerHTML='<div style="display:inline-block;border:1px solid rgba(0,210,255,.45);background:rgba(2,3,5,.78);padding:14px 22px;border-radius:8px;box-shadow:0 0 24px rgba(0,210,255,.22);backdrop-filter:blur(6px);"><div style="color:#00d2ff;font-size:.68rem;letter-spacing:1px;margin-bottom:6px;">AG TERMINAL</div><div style="font-size:.98rem;letter-spacing:.6px;">AETHELGUARD <span style="color:#ffd466;">// SOC OVERRIDE</span></div><div style="margin-top:8px;font-size:.62rem;color:#8ee6ff;">_ SEARCH THREATS · CVE · KEV</div></div>';
     ovl.appendChild(cta);
 
     var cards=document.createElement('div');
     cards.id='agHeroCards';
-    cards.style.cssText='position:relative;pointer-events:auto;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:52px;opacity:0;transition:opacity .7s ease,transform .7s ease;transform:translateY(20px);';
+    cards.style.cssText='position:relative;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:52px;opacity:0;transition:opacity .7s ease,transform .7s ease;transform:translateY(20px);';
     var titles=['SOC Tools','Threat Intel','Labs'];
     titles.forEach(function(t){
       var c=document.createElement('div');
-      c.style.cssText='pointer-events:auto;width:min(200px,86vw);padding:16px 18px;border:1px solid rgba(0,210,255,.38);background:linear-gradient(180deg,rgba(2,3,5,.86),rgba(2,3,5,.66));border-radius:11px;box-shadow:0 0 24px rgba(0,210,255,.14),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(9px);color:#eafbff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
+      c.style.cssText='pointer-events:none;width:min(200px,86vw);padding:16px 18px;border:1px solid rgba(0,210,255,.38);background:linear-gradient(180deg,rgba(2,3,5,.86),rgba(2,3,5,.66));border-radius:11px;box-shadow:0 0 24px rgba(0,210,255,.14),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(9px);color:#eafbff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
       c.innerHTML='<div style="font-size:.7rem;letter-spacing:1px;color:#00d2ff;text-transform:uppercase;margin-bottom:7px;">'+t+'</div><div style="font-size:.82rem;line-height:1.45;color:#cff0ff;">Penetration · SIEM · Recon</div>';
       cards.appendChild(c);
     });
@@ -9634,8 +9642,8 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
     var foot=document.createElement('div');
     foot.id='agHeroFooter';
-    foot.style.cssText='position:relative;pointer-events:auto;text-align:center;opacity:0;transition:opacity .85s ease,transform .85s ease;transform:translateY(26px);';
-    foot.innerHTML='<div style="pointer-events:auto;display:inline-block;border:1px solid rgba(0,210,255,.5);background:linear-gradient(135deg,rgba(0,150,255,.17),rgba(2,3,5,.88));padding:24px 36px;border-radius:18px;box-shadow:0 0 40px rgba(0,210,255,.32),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(11px);max-width:min(500px,90vw);color:#e8fdff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"><div style="font-size:.78rem;letter-spacing:1.8px;color:#00d2ff;text-transform:uppercase;margin-bottom:12px;">Report Incident · Contact SOC</div><div style="font-size:1rem;margin:9px 0;">rehimovresul34@gmail.com</div><div id="agHeroCopy" style="margin-top:11px;pointer-events:auto;display:inline-block;border:1px solid rgba(0,210,255,.38);padding:6px 14px;border-radius:6px;font-family:\"JetBrains Mono\",monospace;font-size:.7rem;color:#00d2ff;cursor:pointer;">Copy</div><div style="margin-top:13px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;"><a href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer" style="color:#00d2ff;text-decoration:none;border-bottom:1px solid rgba(0,210,255,.42);font-size:.78rem;">LinkedIn</a><a href="https://github.com/cybersjsjsj/aethelguard-soc/security/advisories/new" style="color:#00d2ff;text-decoration:none;border-bottom:1px solid rgba(0,210,255,.42);font-size:.78rem;">Advisories</a></div></div>';
+    foot.style.cssText='position:relative;pointer-events:none;text-align:center;opacity:0;transition:opacity .85s ease,transform .85s ease;transform:translateY(26px);';
+    foot.innerHTML='<div style="pointer-events:none;display:inline-block;border:1px solid rgba(0,210,255,.5);background:linear-gradient(135deg,rgba(0,150,255,.17),rgba(2,3,5,.88));padding:24px 36px;border-radius:18px;box-shadow:0 0 40px rgba(0,210,255,.32),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(11px);max-width:min(500px,90vw);color:#e8fdff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"><div style="font-size:.78rem;letter-spacing:1.8px;color:#00d2ff;text-transform:uppercase;margin-bottom:12px;">Report Incident · Contact SOC</div><div style="font-size:1rem;margin:9px 0;">rehimovresul34@gmail.com</div><div id="agHeroCopy" style="margin-top:11px;pointer-events:auto;display:inline-block;border:1px solid rgba(0,210,255,.38);padding:6px 14px;border-radius:6px;font-family:\"JetBrains Mono\",monospace;font-size:.7rem;color:#00d2ff;cursor:pointer;">Copy</div><div style="margin-top:13px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;"><a href="https://www.linkedin.com/in/resul-rehimov-84263442a" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:#00d2ff;text-decoration:none;border-bottom:1px solid rgba(0,210,255,.42);font-size:.78rem;">LinkedIn</a><a href="https://github.com/cybersjsjsj/aethelguard-soc/security/advisories/new" style="pointer-events:auto;color:#00d2ff;text-decoration:none;border-bottom:1px solid rgba(0,210,255,.42);font-size:.78rem;">Advisories</a></div></div>';
     ovl.appendChild(foot);
   }
 
@@ -9644,13 +9652,19 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     if(!el) return;
     el.style.opacity=String(opacity);
     el.style.transform='translateY('+translateY+'px)';
-    el.style.pointerEvents = opacity > 0 ? 'auto' : 'none';
+    el.style.pointerEvents = 'none';
   }
 
+  function heroRange(){
+    return Math.max(1400, window.innerHeight*2.2);
+  }
   function onScroll(){
-    var docH=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-    var p=Math.max(0,Math.min(1,window.scrollY/docH));
-    targetProgress=p;
+    var range=heroRange();
+    targetProgress=Math.max(0,Math.min(1,window.scrollY/range));
+    var ovl=document.getElementById('agHeroOverlay');
+    var fade=Math.max(0,Math.min(1,(window.scrollY-range*0.92)/(window.innerHeight*0.5)));
+    canvas.style.opacity=String(1-fade*0.82);
+    if(ovl){ ovl.style.opacity=String(1-fade); ovl.style.visibility=fade>=0.99?'hidden':'visible'; }
   }
   function onMouseMove(e){
     mouse.x=(e.clientX/W-0.5)*2;
@@ -9674,9 +9688,12 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
 
   function animate(){
     requestAnimationFrame(animate);
-    time+=0.016;
-    progress+=(targetProgress-progress)*0.09;
-    breathing+=0.055;
+    var now=performance.now();
+    var dt=lastFrame?Math.min(0.1,(now-lastFrame)/1000):0.016;
+    lastFrame=now;
+    time+=dt;
+    progress+=(targetProgress-progress)*Math.min(1,dt*8);
+    breathing+=dt*3.5;
 
     var figScale=1+Math.sin(breathing)*0.014;
     figGroup.scale.setScalar((isMobile?0.72:1)*figScale);
@@ -9696,9 +9713,6 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     textGroup.rotation.x=-hT*0.10;
     if(textGroup.__glow) textGroup.__glow.material.opacity=hT*0.35;
     figGroup.position.set(mx*0.12,-0.9+my*0.08,0);
-    setOverlay('agHeroCta', 1-hT, hT*-22);
-    setOverlay('agHeroCards', 0, 20);
-    setOverlay('agHeroFooter', 0, 26);
 
     // ---- Transition (0.15 - 0.35): text tilts/fades, camera pans right, figure leaps to platform ----
     var trT=phaseT(0.15,0.35);
@@ -9724,9 +9738,6 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     figGroup.rotation.z=-cT*0.22;
     figGroup.scale.setScalar((isMobile?0.72:1)*(1-0.12*cE));
     platform.position.set(2.2, -1.05-0.12*cE, -0.3);
-    setOverlay('agHeroCards', cE, 20*(1-cE));
-    setOverlay('agHeroCta', 0, -22);
-    setOverlay('agHeroFooter', 0, 26);
 
     // ---- Action (0.55 - 0.75): camera zooms out, figure glides across rail ----
     var aT=phaseT(0.55,0.75);
@@ -9752,7 +9763,6 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     figGroup.rotation.z=-tkE*0.12;
     figGroup.scale.setScalar((isMobile?0.72:1)*(1+0.06*tkE));
     rail.visible=false;
-    setOverlay('agHeroCards', 1-tkE, 20*tkE);
 
     // ---- Footer (0.90 - 1.0): contact card slides up, figure peeks over ----
     var fT=phaseT(0.90,1.0);
@@ -9763,13 +9773,18 @@ SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</textar
     figGroup.position.set(-1.6+0.55*fE, -0.06+0.9*fE, 0.4-0.9*fE);
     figGroup.rotation.z=-fE*0.10;
     crate.visible=false;
-    setOverlay('agHeroFooter', fE, 26*(1-fE));
-    setOverlay('agHeroCta', 0, -22);
-    setOverlay('agHeroCards', 0, 20);
+
+    // Overlay choreography computed once so later phases never overwrite earlier ones
+    var ctaE=easeOut(phaseT(0,0.15));
+    var cardsIn=easeOut(phaseT(0.35,0.55));
+    var cardsOut=easeOut(phaseT(0.75,0.90));
+    var footE=easeOut(phaseT(0.90,1.0));
+    setOverlay('agHeroCta', 1-ctaE, -22*ctaE);
+    setOverlay('agHeroCards', cardsIn*(1-cardsOut), 20*(1-cardsIn));
+    setOverlay('agHeroFooter', footE, 26*(1-footE));
 
     renderer.render(scene,camera);
   }
-
   try { init(); } catch (e) {
     canvas.style.display='none';
     try { console.warn('[ag3dHero] WebGL unavailable, hero disabled:', e.message); } catch (_) {}
